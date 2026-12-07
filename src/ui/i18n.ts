@@ -322,6 +322,8 @@ const FR: Record<string, string> = {
     h: "h",
     j: "j",
     "Launch at Windows startup": "Lancer au démarrage de Windows",
+    "Open on the second screen at startup":
+        "Ouvrir sur le second écran au démarrage",
     "Neo Calendar keeps watch here": "Neo Calendar continue de veiller ici.",
     "Right-click the icon to quit.": "Clic droit sur l'icône pour quitter.",
     Someday: "Un jour",

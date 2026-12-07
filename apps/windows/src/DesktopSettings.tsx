@@ -32,6 +32,12 @@ import {
     isStartupEnabled,
     setStartupEnabled,
 } from "./platform/desktopAutostart";
+/* Les réglages de cette machine seule, pas le fichier partagé du dossier de
+   données (même nom, autre module : voir `DesktopCalendar.tsx`). */
+import {
+    loadDesktopPreferences as loadMachinePreferences,
+    saveDesktopPreferences as saveMachinePreferences,
+} from "./platform/tauriSettingsStore";
 import { reminderListLabel } from "../../../src/ui/calendar/reminderDelay";
 import {
     AppearanceMode,
@@ -81,6 +87,7 @@ import {
     List as ListIcon,
     Moon,
     Monitor,
+    MonitorUp,
     Palette,
     PanelLeft,
     RefreshCw,
@@ -311,6 +318,7 @@ export default function DesktopSettings({
        qui tient cet état, et une entrée retirée depuis le Gestionnaire des
        tâches de Windows doit se voir ici. */
     const [startupOn, setStartupOn] = useState(false);
+    const [startupOpensWindow, setStartupOpensWindow] = useState(false);
     const [settingsSearch, setSettingsSearch] = useState("");
     const isAndroid =
         typeof document !== "undefined" &&
@@ -381,6 +389,13 @@ export default function DesktopSettings({
         void isStartupEnabled().then((value) => {
             if (alive) setStartupOn(value);
         });
+        void loadMachinePreferences()
+            .then((stored) => {
+                if (alive) setStartupOpensWindow(stored.startupOpensWindow);
+            })
+            .catch(() => {
+                // Sans réglages lisibles, l'interrupteur reste sur « non ».
+            });
         return () => {
             alive = false;
         };
@@ -763,6 +778,30 @@ export default function DesktopSettings({
                         checked={startupOn}
                         onChange={(checked) => {
                             void setStartupEnabled(checked).then(setStartupOn);
+                        }}
+                    />
+                )}
+                {/* Le Rust relit ce drapeau au démarrage de Windows : la
+                    fenêtre s'ouvre agrandie sur l'écran secondaire (le
+                    principal s'il n'y en a qu'un) au lieu d'attendre dans la
+                    zone de notification. Relu puis réécrit en entier, pour ne
+                    pas effacer les autres réglages de la machine. */}
+                {!isAndroid && startupOn && (
+                    <SettingsToggleRow
+                        label={t("Open on the second screen at startup")}
+                        icon={<MonitorUp size={18} />}
+                        checked={startupOpensWindow}
+                        onChange={(checked) => {
+                            setStartupOpensWindow(checked);
+                            void (async () => {
+                                const stored = await loadMachinePreferences();
+                                await saveMachinePreferences({
+                                    ...stored,
+                                    startupOpensWindow: checked,
+                                });
+                            })().catch(() => {
+                                setStartupOpensWindow(!checked);
+                            });
                         }}
                     />
                 )}

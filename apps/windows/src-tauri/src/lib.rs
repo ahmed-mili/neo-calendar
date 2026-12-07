@@ -1628,6 +1628,109 @@ fn starts_hidden<I: IntoIterator<Item = String>>(args: I) -> bool {
     args.into_iter().any(|argument| argument == "--hidden")
 }
 
+/// Le fichier des reglages de cette machine, celui que `tauriSettingsStore.ts`
+/// ecrit dans le dossier de donnees de l'application.
+const MACHINE_SETTINGS_FILE_NAME: &str = "desktop-settings.json";
+
+/// Vrai quand les reglages de la machine demandent qu'un lancement par le
+/// demarrage de Windows ouvre la fenetre au lieu de rester dans la zone de
+/// notification. Un fichier absent, illisible ou sans le drapeau vaut « non » :
+/// c'est le comportement de toujours, et celui de qui n'a rien demande.
+fn startup_opens_window_in(settings: &str) -> bool {
+    serde_json::from_str::<Value>(settings)
+        .ok()
+        .and_then(|value| value.get("preferences")?.get("startupOpensWindow")?.as_bool())
+        .unwrap_or(false)
+}
+
+fn startup_opens_window(app: &tauri::AppHandle) -> bool {
+    app.path()
+        .app_data_dir()
+        .ok()
+        .and_then(|directory| fs::read_to_string(directory.join(MACHINE_SETTINGS_FILE_NAME)).ok())
+        .map(|settings| startup_opens_window_in(&settings))
+        .unwrap_or(false)
+}
+
+/// Un rectangle en pixels physiques, dans le repere du bureau virtuel.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ScreenRect {
+    x: i32,
+    y: i32,
+    width: u32,
+    height: u32,
+}
+
+/// Un ecran tel que le choix le regarde : son coin, et la part que la barre des
+/// taches lui laisse.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Screen {
+    origin: (i32, i32),
+    work_area: ScreenRect,
+}
+
+/// La zone ou s'ouvre la fenetre lancee par le demarrage de Windows.
+///
+/// L'ecran secondaire est reconnu a chaque lancement, jamais retenu : des
+/// coordonnees gardees d'une session a l'autre enverraient la fenetre dans le
+/// vide le jour ou l'ecran est debranche, ou que l'ordre et les resolutions
+/// changent. Le principal est celui que Windows designe (son coin est toujours
+/// en 0,0) ; tout autre est secondaire. S'il y en a plusieurs, le plus a gauche
+/// puis le plus haut, pour que le choix ne depende pas de l'ordre ou Windows
+/// les enumere. S'il n'y en a aucun, le principal.
+fn startup_screen(screens: &[Screen], primary_origin: Option<(i32, i32)>) -> Option<ScreenRect> {
+    let primary = primary_origin.unwrap_or((0, 0));
+    screens
+        .iter()
+        .filter(|screen| screen.origin != primary)
+        .min_by_key(|screen| screen.origin)
+        .or_else(|| screens.iter().find(|screen| screen.origin == primary))
+        .or_else(|| screens.first())
+        .map(|screen| screen.work_area)
+}
+
+/// Montrer la fenetre agrandie sur l'ecran secondaire (le principal a defaut).
+///
+/// Elle est encore invisible : rien ne se voit des etapes. La fenetre est
+/// d'abord posee au coin de l'ecran vise et ramenee a une taille qui y tient,
+/// parce que Windows agrandit une fenetre sur l'ecran qui en porte la plus
+/// grande part, pas sur celui de son coin. Le second `set_position` rattrape le
+/// changement d'echelle qu'un ecran d'une autre densite impose en chemin.
+fn open_on_startup_screen(app: &tauri::AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let screens: Vec<Screen> = window
+            .available_monitors()
+            .unwrap_or_default()
+            .iter()
+            .map(|monitor| {
+                let area = monitor.work_area();
+                Screen {
+                    origin: (monitor.position().x, monitor.position().y),
+                    work_area: ScreenRect {
+                        x: area.position.x,
+                        y: area.position.y,
+                        width: area.size.width,
+                        height: area.size.height,
+                    },
+                }
+            })
+            .collect();
+        let primary = window
+            .primary_monitor()
+            .ok()
+            .flatten()
+            .map(|monitor| (monitor.position().x, monitor.position().y));
+        if let Some(area) = startup_screen(&screens, primary) {
+            let corner = tauri::PhysicalPosition::new(area.x, area.y);
+            let _ = window.set_position(corner);
+            let _ = window.set_size(tauri::PhysicalSize::new(area.width * 4 / 5, area.height * 4 / 5));
+            let _ = window.set_position(corner);
+            let _ = window.maximize();
+        }
+    }
+    reveal_main_window(app);
+}
+
 /// Ramener la fenetre : le meme geste pour le clic sur l'icone de la zone de
 /// notification, pour son entree « Ouvrir », et pour un second lancement que
 /// `single-instance` intercepte. Trois portes, une seule serrure.
@@ -1729,8 +1832,13 @@ pub fn run() {
                 // fenetre le temps de la masquer. Elle est aussi montree quand
                 // l'icone manque, quel que soit l'argument : mieux vaut une
                 // fenetre non demandee qu'une application injoignable.
+                // Le lancement manuel garde sa place et sa taille de toujours ;
+                // seul celui du demarrage de Windows va sur l'ecran secondaire,
+                // et seulement si cette machine l'a demande.
                 if !starts_hidden(std::env::args()) || !TRAY_READY.load(Ordering::Relaxed) {
                     reveal_main_window(app.handle());
+                } else if startup_opens_window(app.handle()) {
+                    open_on_startup_screen(app.handle());
                 }
 
                 app.handle()
@@ -2190,6 +2298,41 @@ mod tests {
         assert!(starts_hidden(hidden));
         assert!(!starts_hidden(plain));
         assert!(!starts_hidden(lookalike));
+    }
+
+    /// Ouvrir la fenetre au demarrage se demande : tout ce qui n'est pas un
+    /// vrai `true` dans les preferences de la machine garde l'ancien depart
+    /// discret, dans la zone de notification.
+    #[test]
+    fn only_a_real_true_opens_the_window_at_startup() {
+        assert!(startup_opens_window_in(r#"{"preferences":{"startupOpensWindow":true}}"#));
+        assert!(!startup_opens_window_in(r#"{"preferences":{"startupOpensWindow":"true"}}"#));
+        assert!(!startup_opens_window_in(r#"{"preferences":{"trayHintSeen":true}}"#));
+        assert!(!startup_opens_window_in(r#"{"startupOpensWindow":true}"#));
+        assert!(!startup_opens_window_in("pas du json"));
+    }
+
+    fn screen(x: i32, y: i32, width: u32, height: u32) -> Screen {
+        Screen {
+            origin: (x, y),
+            work_area: ScreenRect { x, y, width, height: height - 48 },
+        }
+    }
+
+    /// L'ecran secondaire est celui qui n'est pas le principal, ou que Windows
+    /// l'enumere et quelle que soit sa place ; sans lui, le principal.
+    #[test]
+    fn the_startup_window_goes_to_the_secondary_screen_or_back_to_the_primary() {
+        let primary = screen(0, 0, 2560, 1440);
+        let left = screen(-1920, 120, 1920, 1080);
+        let right = screen(2560, 0, 1920, 1080);
+
+        assert_eq!(startup_screen(&[primary, left], Some((0, 0))), Some(left.work_area));
+        assert_eq!(startup_screen(&[left, primary], Some((0, 0))), Some(left.work_area));
+        assert_eq!(startup_screen(&[primary, right], None), Some(right.work_area));
+        assert_eq!(startup_screen(&[right, primary, left], Some((0, 0))), Some(left.work_area));
+        assert_eq!(startup_screen(&[primary], Some((0, 0))), Some(primary.work_area));
+        assert_eq!(startup_screen(&[], Some((0, 0))), None);
     }
 
 }

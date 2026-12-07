@@ -17,6 +17,7 @@ describe("normalizeDesktopPreferences", () => {
             themeId: "catppuccin-mocha",
             startupDefaultApplied: false,
             trayHintSeen: false,
+            startupOpensWindow: false,
         });
     });
 
@@ -29,15 +30,25 @@ describe("normalizeDesktopPreferences", () => {
             normalizeDesktopPreferences({
                 startupDefaultApplied: true,
                 trayHintSeen: true,
+                startupOpensWindow: true,
             })
-        ).toMatchObject({ startupDefaultApplied: true, trayHintSeen: true });
+        ).toMatchObject({
+            startupDefaultApplied: true,
+            trayHintSeen: true,
+            startupOpensWindow: true,
+        });
 
         expect(
             normalizeDesktopPreferences({
                 startupDefaultApplied: "true",
                 trayHintSeen: 1,
+                startupOpensWindow: "yes",
             })
-        ).toMatchObject({ startupDefaultApplied: false, trayHintSeen: false });
+        ).toMatchObject({
+            startupDefaultApplied: false,
+            trayHintSeen: false,
+            startupOpensWindow: false,
+        });
     });
 
     it("keeps a selected folder", () => {
@@ -51,6 +62,7 @@ describe("normalizeDesktopPreferences", () => {
             themeId: "catppuccin-mocha",
             startupDefaultApplied: false,
             trayHintSeen: false,
+            startupOpensWindow: false,
         });
     });
 
@@ -66,6 +78,7 @@ describe("normalizeDesktopPreferences", () => {
             legacyThemeId: "unknown",
             startupDefaultApplied: false,
             trayHintSeen: false,
+            startupOpensWindow: false,
         });
     });
 
@@ -135,6 +148,7 @@ describe("normalizeDesktopPreferences", () => {
             themeId: "catppuccin-mocha",
             startupDefaultApplied: false,
             trayHintSeen: false,
+            startupOpensWindow: false,
         });
     });
 });

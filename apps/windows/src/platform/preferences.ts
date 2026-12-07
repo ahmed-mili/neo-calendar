@@ -14,6 +14,11 @@ export interface DesktopPreferences {
     /** La bulle « Neo Calendar continue de veiller ici » a été montrée. Elle
      *  répond à une question qu'on ne se pose qu'une fois. */
     trayHintSeen: boolean;
+    /** Le lancement par le démarrage de Windows ouvre la fenêtre, agrandie sur
+     *  l'écran secondaire (le principal s'il n'y en a pas), au lieu de rester
+     *  dans la zone de notification. Le Rust relit ce drapeau au démarrage,
+     *  avant toute interface : il doit donc survivre à chaque sauvegarde. */
+    startupOpensWindow: boolean;
 }
 
 export function normalizeDesktopPreferences(
@@ -50,6 +55,7 @@ export function normalizeDesktopPreferences(
         ...(legacyThemeId ? { legacyThemeId } : {}),
         startupDefaultApplied: input.startupDefaultApplied === true,
         trayHintSeen: input.trayHintSeen === true,
+        startupOpensWindow: input.startupOpensWindow === true,
     };
 }
 
