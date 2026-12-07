@@ -11,6 +11,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 jest.mock("@tauri-apps/api/core", () => ({ invoke: jest.fn() }), {
     virtual: true,
 });
+/* Même raison pour les réglages de la machine : le module ouvre un `LazyStore`
+   dès son chargement, ce que le plugin ne sait pas faire hors de Tauri. */
+jest.mock("./platform/tauriSettingsStore", () => ({
+    loadDesktopPreferences: jest.fn(() => new Promise(() => {})),
+    saveDesktopPreferences: jest.fn(() => Promise.resolve()),
+}));
 
 import DesktopSettings from "./DesktopSettings";
 import { defaultDesktopWorkspacePreferences } from "./platform/desktopWorkspacePreferences";
