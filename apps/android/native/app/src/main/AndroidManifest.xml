@@ -112,6 +112,11 @@
                 android:resource="@xml/neo_calendar_widget_info" />
         </receiver>
 
+        <!-- Résultat de la pose de mise à jour sans appui (PackageInstaller, Android 12+). -->
+        <receiver
+            android:name=".nativeapp.SelfInstallReceiver"
+            android:exported="false" />
+
         <!-- Alarms do not survive a reboot, so the pending reminders are
              re-armed when the phone comes back up. -->
         <receiver

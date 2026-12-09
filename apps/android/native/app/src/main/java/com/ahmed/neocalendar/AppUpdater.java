@@ -263,6 +263,12 @@ public final class AppUpdater {
   /** L'APK descendu et verifie, qui attend qu'on demande a le poser. */
   private File readyApk;
 
+  /** L'APK pret a poser, ou null : lu par la pose sans appui (nativeapp/SelfInstaller.kt). */
+  public File readyApk() {
+    File apk = readyApk;
+    return apk != null && apk.isFile() ? apk : null;
+  }
+
   /** Ce que la fenetre appelle quand on presse « Mettre a jour ». */
   public void installReady() {
     File apk = readyApk;
@@ -404,24 +410,21 @@ public final class AppUpdater {
   }
 
   /** The finished notification IS the install button, so closing the app
-   *  mid-download does not lose the work. The read grant rides on the pending
-   *  intent, which is why it can hand a FileProvider URI to the installer. */
+   *  mid-download does not lose the work.
+   *
+   *  Elle rouvre l'app plutot que l'installateur du systeme : ouvert en
+   *  direct, celui-ci butait sur l'autorisation « installer des applis
+   *  inconnues » sans rien proposer d'autre. L'app passe par requestInstall(),
+   *  qui ouvre le bon reglage quand l'autorisation manque. */
   private void notifyReady(Metadata metadata, File apk) {
-    PendingIntent install = null;
-    try {
-      Uri uri = FileProvider.getUriForFile(
-        activity, activity.getPackageName() + ".updates", apk);
-      install = PendingIntent.getActivity(
-        activity,
-        0,
-        new Intent(Intent.ACTION_VIEW)
-          .setDataAndType(uri, "application/vnd.android.package-archive")
-          .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK),
-        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-      );
-    } catch (Exception error) {
-      Log.w(TAG, "Cannot build install intent for notification", error);
-    }
+    PendingIntent install = PendingIntent.getActivity(
+      activity,
+      2,
+      new Intent(activity, com.ahmed.neocalendar.nativeapp.NativeActivity.class)
+        .putExtra(com.ahmed.neocalendar.nativeapp.NativeExtras.UPDATE_INSTALL, true)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
+      PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+    );
     Notification.Builder builder = new Notification.Builder(activity, CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_update)
       .setContentTitle(activity.getString(R.string.update_ready_title))

@@ -85,9 +85,14 @@ class NativeActivity : ComponentActivity() {
         routeFrom(intent)
     }
 
-    /** « Réessayer » de la notification d'échec : le drapeau est consommé, une rotation ne le rejoue pas. */
+    /** « Réessayer » et « Mise à jour prête » des notifications : le drapeau est consommé, une rotation ne le rejoue pas. */
     private fun consumeUpdateRetry(intent: Intent?) {
-        if (intent == null || !intent.getBooleanExtra(NativeExtras.UPDATE_RETRY, false)) return
+        if (intent == null) return
+        if (intent.getBooleanExtra(NativeExtras.UPDATE_INSTALL, false)) {
+            intent.removeExtra(NativeExtras.UPDATE_INSTALL)
+            updates.install()
+        }
+        if (!intent.getBooleanExtra(NativeExtras.UPDATE_RETRY, false)) return
         intent.removeExtra(NativeExtras.UPDATE_RETRY)
         updates.retry()
     }
@@ -124,10 +129,12 @@ class NativeActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         SyncController.peek()?.onAppVisible()
+        updates.onVisible()
     }
 
     override fun onStop() {
         SyncController.peek()?.onAppHidden()
+        updates.onHidden()
         super.onStop()
     }
 

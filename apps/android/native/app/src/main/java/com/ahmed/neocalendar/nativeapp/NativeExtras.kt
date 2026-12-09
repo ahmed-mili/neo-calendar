@@ -10,4 +10,7 @@ object NativeExtras {
 
     /** Posé par l'action « Réessayer » de la notification d'échec de mise à jour. */
     const val UPDATE_RETRY = "neoCalendarUpdateRetry"
+
+    /** Posé par la notification « mise à jour prête » : l'app rouvre et pose par son propre chemin (autorisation vérifiée). */
+    const val UPDATE_INSTALL = "neoCalendarUpdateInstall"
 }

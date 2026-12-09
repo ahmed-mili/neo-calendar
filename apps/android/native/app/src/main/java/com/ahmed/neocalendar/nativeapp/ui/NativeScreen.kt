@@ -293,6 +293,20 @@ private fun OldAppBanner(onUninstall: () -> Unit) {
     }
 }
 
+/** Une mise à jour attend, mais Android interdit à Neo Calendar de l'installer : le bandeau ouvre le bon réglage. */
+@Composable
+private fun InstallPermissionBanner(onAllow: () -> Unit) {
+    androidx.compose.foundation.layout.Row(
+        Modifier.fillMaxWidth().background(Neo.Surface).padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Autorisez Neo Calendar à installer ses mises à jour", color = Neo.Text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Box(Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onAllow).padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Text("Autoriser", color = Neo.Accent, fontSize = 13.sp)
+        }
+    }
+}
+
 @Composable
 private fun FailedScreen(message: String, onPick: () -> Unit, onRetry: () -> Unit) {
     Column(
@@ -511,6 +525,7 @@ private fun MainScreen(viewModel: NativeViewModel, data: WorkspaceData, updates:
                 (0 until dayCount).map { LocalDate.ofEpochDay(nearest + it).atStartOfDay(zone).toInstant() }
             }
             if (oldAppInstalled) OldAppBanner { uninstallOldApp(context) }
+            if (updates.needsInstallPermission) InstallPermissionBanner(updates::openInstallPermission)
             Box(Modifier.onGloballyPositioned { topBarBottomPx = it.positionInRoot().y + it.size.height }) {
             TopBar(
                 monthName = anchor.month.getDisplayName(TextStyle.FULL_STANDALONE, AppLocale.current)
