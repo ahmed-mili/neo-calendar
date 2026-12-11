@@ -30,7 +30,7 @@ android {
   applicationId = "com.ahmedmili.neocalendar"
   minSdk = 26
   targetSdk = 35
-  versionCode = 218
+  versionCode = 220
  buildFeatures { buildConfig = true }
 
   versionName = "1.94.0"
