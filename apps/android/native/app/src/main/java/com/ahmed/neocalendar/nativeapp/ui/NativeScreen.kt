@@ -305,13 +305,10 @@ private fun InstallPermissionDialog(updates: NativeUpdates) {
         confirm = { com.ahmed.neocalendar.nativeapp.ui.fields.TextAction("Autoriser", onClick = updates::openInstallPermission) },
         dismissLabel = "Plus tard",
     ) {
+        // Court : personne ne lit un paragraphe (Ahmed). Le réglage ouvert dit lui-même quoi activer.
         SText(
-            "Une nouvelle version de Neo Calendar est prête, mais Android ne l'autorise pas encore à l'installer.",
-            color = Neo.TextSecondary, size = 13f, lineHeight = 18f,
-        )
-        SText(
-            "Touchez « Autoriser », puis activez « Autoriser depuis cette source ». Une seule fois : les mises à jour suivantes passeront toutes seules.",
-            color = Neo.TextSecondary, size = 13f, lineHeight = 18f,
+            "Autorisez Neo Calendar à installer ses mises à jour. Une seule fois.",
+            color = Neo.TextSecondary, size = 14f, lineHeight = 20f,
         )
     }
 }
