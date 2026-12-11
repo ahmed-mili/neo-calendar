@@ -260,8 +260,13 @@ public final class AppUpdater {
     launchInstaller(apk);
   }
 
-  /** L'APK descendu et verifie, qui attend qu'on demande a le poser. */
-  private File readyApk;
+  /** L'APK descendu et verifie, qui attend qu'on demande a le poser.
+   *
+   *  Statique, comme pendingVersion : une Activity reconstruite (rotation,
+   *  changement de theme) recree l'updater. Gardee sur l'instance, la pastille
+   *  disait encore « Mettre a jour » (pendingVersion, statique) mais l'appui
+   *  ne trouvait plus rien a poser. */
+  private static File readyApk;
 
   /** L'APK pret a poser, ou null : lu par la pose sans appui (nativeapp/SelfInstaller.kt). */
   public File readyApk() {

@@ -68,10 +68,22 @@ class NativeUpdates(private val activity: Activity) {
         refreshPermission()
     }
 
-    /** L'app revient à l'écran : une pose prévue est annulée, elle fermerait l'app sous les doigts. */
+    /**
+     * L'app revient à l'écran : une pose prévue est annulée, elle fermerait l'app sous les doigts.
+     *
+     * Si la pose sans appui a été refusée pendant l'absence (Xiaomi : `STATUS_PENDING_USER_ACTION`), la confirmation
+     * du système s'ouvre d'elle-même, une fois par version : sans ça, la mise à jour attendait qu'on trouve la pastille
+     * du tiroir. Refusée, elle ne revient pas ; la pastille reste.
+     */
     fun onVisible() {
         hidden = false
         main.removeCallbacks(silentInstall)
+        val version = AppUpdater.pendingVersion()
+        if (SelfInstaller.needsUserAction && version.isNotEmpty() && version != confirmationShownFor && updater.readyApk() != null) {
+            confirmationShownFor = version
+            // Après le rendu de l'écran, pas pendant onStart.
+            main.post { updater.installReady() }
+        }
     }
 
     /** L'app n'est plus à l'écran : la version prête se pose dans [QUIET_MS], si l'app n'est pas revenue d'ici là. */
@@ -124,6 +136,10 @@ class NativeUpdates(private val activity: Activity) {
     }
 
     private companion object {
+        /** La version dont la confirmation a déjà été ouverte d'office : statique, une rotation ne la rejoue pas. */
+        @Volatile
+        var confirmationShownFor = ""
+
         /** Le temps qu'un aller-retour vers une autre app reste un aller-retour, et qu'une écriture en cours se termine. */
         const val QUIET_MS = 10_000L
     }
