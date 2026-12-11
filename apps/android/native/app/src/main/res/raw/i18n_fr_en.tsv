@@ -765,3 +765,6 @@ En pause : Wi-Fi non autorisé. Changez « Synchroniser » dans Fonctionnement.	
 En pause : Wi-Fi limité non autorisé. Changez « Synchroniser » dans Fonctionnement.	Paused: metered Wi-Fi not allowed. Change "Sync" in Operation.
 En pause : données mobiles non autorisées. Changez « Synchroniser » dans Fonctionnement.	Paused: mobile data not allowed. Change "Sync" in Operation.
 Autorisez Neo Calendar à installer ses mises à jour	Allow Neo Calendar to install its updates
+Mise à jour bloquée	Update blocked
+Une nouvelle version de Neo Calendar est prête, mais Android ne l'autorise pas encore à l'installer.	A new version of Neo Calendar is ready, but Android does not allow it to install yet.
+Touchez « Autoriser », puis activez « Autoriser depuis cette source ». Une seule fois : les mises à jour suivantes passeront toutes seules.	Tap “Allow”, then turn on “Allow from this source”. Only once: later updates will go through on their own.

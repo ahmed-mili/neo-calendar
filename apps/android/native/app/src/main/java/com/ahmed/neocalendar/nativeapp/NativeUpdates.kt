@@ -35,11 +35,19 @@ class NativeUpdates(private val activity: Activity) {
 
     /**
      * Une version attend, mais Android interdit à Neo Calendar de la poser (« installer des applis inconnues »
-     * jamais donné, ou retiré). Le bandeau de l'écran principal le dit et ouvre le bon réglage : sans lui, la
-     * mise à jour restait bloquée sans que personne ne sache pourquoi.
+     * jamais donné, ou retiré). Une fenêtre centrée le dit et ouvre le bon réglage (Ahmed : « c'est important, ça
+     * doit bien être mis en avant ») : sans elle, la mise à jour restait bloquée sans que personne ne sache pourquoi.
      */
     var needsInstallPermission by mutableStateOf(false)
         private set
+
+    /** « Plus tard » : la fenêtre ne revient qu'au prochain lancement ; la pastille du tiroir reste. */
+    var permissionDialogPostponed by mutableStateOf(false)
+        private set
+
+    fun postponePermissionDialog() {
+        permissionDialogPostponed = true
+    }
 
     private val io = Executors.newFixedThreadPool(2)
     private val updater = AppUpdater(activity, io).also { updater ->

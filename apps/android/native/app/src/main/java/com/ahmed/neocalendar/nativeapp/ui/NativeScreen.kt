@@ -293,17 +293,26 @@ private fun OldAppBanner(onUninstall: () -> Unit) {
     }
 }
 
-/** Une mise à jour attend, mais Android interdit à Neo Calendar de l'installer : le bandeau ouvre le bon réglage. */
+/**
+ * Une mise à jour attend, mais Android interdit à Neo Calendar de l'installer : une fenêtre centrée, bien en avant, qui
+ * ouvre le bon réglage. « Plus tard » la repousse au prochain lancement.
+ */
 @Composable
-private fun InstallPermissionBanner(onAllow: () -> Unit) {
-    androidx.compose.foundation.layout.Row(
-        Modifier.fillMaxWidth().background(Neo.Surface).padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun InstallPermissionDialog(updates: NativeUpdates) {
+    NeoDialog(
+        "Mise à jour bloquée",
+        onDismiss = updates::postponePermissionDialog,
+        confirm = { com.ahmed.neocalendar.nativeapp.ui.fields.TextAction("Autoriser", onClick = updates::openInstallPermission) },
+        dismissLabel = "Plus tard",
     ) {
-        Text("Autorisez Neo Calendar à installer ses mises à jour", color = Neo.Text, fontSize = 13.sp, modifier = Modifier.weight(1f))
-        Box(Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onAllow).padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Text("Autoriser", color = Neo.Accent, fontSize = 13.sp)
-        }
+        SText(
+            "Une nouvelle version de Neo Calendar est prête, mais Android ne l'autorise pas encore à l'installer.",
+            color = Neo.TextSecondary, size = 13f, lineHeight = 18f,
+        )
+        SText(
+            "Touchez « Autoriser », puis activez « Autoriser depuis cette source ». Une seule fois : les mises à jour suivantes passeront toutes seules.",
+            color = Neo.TextSecondary, size = 13f, lineHeight = 18f,
+        )
     }
 }
 
@@ -525,7 +534,7 @@ private fun MainScreen(viewModel: NativeViewModel, data: WorkspaceData, updates:
                 (0 until dayCount).map { LocalDate.ofEpochDay(nearest + it).atStartOfDay(zone).toInstant() }
             }
             if (oldAppInstalled) OldAppBanner { uninstallOldApp(context) }
-            if (updates.needsInstallPermission) InstallPermissionBanner(updates::openInstallPermission)
+            if (updates.needsInstallPermission && !updates.permissionDialogPostponed) InstallPermissionDialog(updates)
             Box(Modifier.onGloballyPositioned { topBarBottomPx = it.positionInRoot().y + it.size.height }) {
             TopBar(
                 monthName = anchor.month.getDisplayName(TextStyle.FULL_STANDALONE, AppLocale.current)
