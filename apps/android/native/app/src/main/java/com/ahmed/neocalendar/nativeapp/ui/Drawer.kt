@@ -316,7 +316,7 @@ private fun TaskStatusGlyph(done: Boolean, ink: Color) {
 // ── Nombre de jours ───────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * Comme le tiroir de Notion Calendar : 1 jour, 2 jours, 3 jours, Semaine, et rien d'autre. Sur un téléphone, plus de
+ * Comme le tiroir de Notion Calendar : 1 jour, 2 jours, 3 jours, Semaine, plus 5 jours, et rien d'autre. Sur un téléphone, plus de
  * sept colonnes ne se lisent plus : pas de durée libre, et le nombre est plafonné par `ANDROID_MAX_DAY_COUNT`.
  */
 @Composable
@@ -329,9 +329,8 @@ private fun DaySwitcher(dayCount: Int, onDayCount: (Int) -> Unit) {
             .padding(start = 8.dp, end = 8.dp, top = 7.dp, bottom = 11.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        for (n in 1..3) DayOption(n, if (n == 1) "1 jour" else "$n jours", active = dayCount == n) { onDayCount(n) }
-        // L'icône de la semaine a cinq colonnes, comme chez Notion : sept ne tiennent pas lisiblement dans 18 dp.
-        DayOption(5, "Semaine", active = dayCount == ANDROID_MAX_DAY_COUNT) { onDayCount(ANDROID_MAX_DAY_COUNT) }
+        for (n in listOf(1, 2, 3, 5)) DayOption(n, if (n == 1) "1 jour" else "$n jours", active = dayCount == n) { onDayCount(n) }
+        DayOption(ANDROID_MAX_DAY_COUNT, "Semaine", active = dayCount == ANDROID_MAX_DAY_COUNT) { onDayCount(ANDROID_MAX_DAY_COUNT) }
     }
 }
 
