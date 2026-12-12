@@ -35,14 +35,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.systemGestureExclusion
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -59,7 +56,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -67,18 +63,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.ahmed.neocalendar.core.grid.CalendarModel
-import com.ahmed.neocalendar.core.grid.MAX_DAY_COUNT
-import com.ahmed.neocalendar.core.grid.MIN_DAY_COUNT
+import com.ahmed.neocalendar.nativeapp.ANDROID_MAX_DAY_COUNT
 import com.ahmed.neocalendar.nativeapp.NativeUpdates
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -323,87 +315,28 @@ private fun TaskStatusGlyph(done: Boolean, ink: Color) {
 
 // ── Nombre de jours ───────────────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Comme le tiroir de Notion Calendar : 1 jour, 2 jours, 3 jours, Semaine, et rien d'autre. Sur un téléphone, plus de
+ * sept colonnes ne se lisent plus : pas de durée libre, et le nombre est plafonné par `ANDROID_MAX_DAY_COUNT`.
+ */
 @Composable
 private fun DaySwitcher(dayCount: Int, onDayCount: (Int) -> Unit) {
-    var more by rememberSaveable { mutableStateOf(dayCount > 3) }
-    // Le champ part de 10, quel que soit le nombre de jours affiché (`useState(10)` de l'ancienne).
-    var custom by remember { mutableStateOf("10") }
     // Le bloc a son propre filet bas (blanc 7,5 %) au-dessus de celui de la section suivante : 10 dp de padding + 1 dp de filet.
     Column(
         Modifier
             .fillMaxWidth()
             .drawBehind { drawRect(Neo.BarPress, topLeft = Offset(0f, size.height - 1.dp.toPx()), size = Size(size.width, 1.dp.toPx())) }
             .padding(start = 8.dp, end = 8.dp, top = 7.dp, bottom = 11.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            for (n in 1..3) DayOption(n, active = dayCount == n) { onDayCount(n) }
-        }
-        // « Plus de durées » : 50 dp, 13 sp, discret, un chevron qui se retourne.
-        Row(
-            Modifier
-                .padding(top = 2.dp)
-                .fillMaxWidth()
-                .height(50.dp)
-                .pressFill(RoundedCornerShape(9.dp), Neo.Hover) { more = !more }
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Plus de durées", color = Neo.TextFaint, fontSize = 13.sp, modifier = Modifier.weight(1f))
-            Icon(NeoIcons.ChevronDown, null, tint = Neo.TextFaint, modifier = Modifier.size(16.dp))
-        }
-        if (more) {
-            Column(Modifier.padding(start = 7.dp, end = 7.dp, top = 4.dp, bottom = 2.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    for (n in 4..9) {
-                        val active = dayCount == n
-                        val shape = RoundedCornerShape(8.dp)
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .height(36.dp)
-                                .clip(shape)
-                                .background(if (active) Neo.Accent else Neo.FaintFill)
-                                .border(1.dp, if (active) Color.Transparent else Neo.FaintBorder, shape)
-                                .clickable { onDayCount(n) },
-                            contentAlignment = Alignment.Center,
-                        ) { Text(n.toString(), color = if (active) Neo.OnAccent else Neo.Text, fontSize = 16.sp) }
-                    }
-                }
-                Row(Modifier.padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val apply = { custom.toIntOrNull()?.let { if (it in MIN_DAY_COUNT..MAX_DAY_COUNT) onDayCount(it) }; Unit }
-                    val shape = RoundedCornerShape(9.dp)
-                    BasicTextField(
-                        custom,
-                        { custom = it.filter(Char::isDigit).take(2) },
-                        singleLine = true,
-                        textStyle = TextStyle(color = Neo.Text, fontSize = 16.sp),
-                        cursorBrush = SolidColor(Neo.Accent),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { apply() }),
-                        decorationBox = { inner -> Box(Modifier.fillMaxSize().padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) { inner() } },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp)
-                            .background(Neo.InputFill, shape)
-                            .border(1.dp, Neo.InputBorder, shape),
-                    )
-                    Box(
-                        Modifier
-                            .height(42.dp)
-                            .clip(shape)
-                            .background(Neo.Accent)
-                            .clickable { apply() }
-                            .padding(horizontal = 13.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Text("Appliquer", color = Neo.OnAccent, fontSize = 16.sp) }
-                }
-            }
-        }
+        for (n in 1..3) DayOption(n, if (n == 1) "1 jour" else "$n jours", active = dayCount == n) { onDayCount(n) }
+        // L'icône de la semaine a cinq colonnes, comme chez Notion : sept ne tiennent pas lisiblement dans 18 dp.
+        DayOption(5, "Semaine", active = dayCount == ANDROID_MAX_DAY_COUNT) { onDayCount(ANDROID_MAX_DAY_COUNT) }
     }
 }
 
 @Composable
-private fun DayOption(count: Int, active: Boolean, onClick: () -> Unit) {
+private fun DayOption(columns: Int, label: String, active: Boolean, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -413,9 +346,9 @@ private fun DayOption(count: Int, active: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DayColumnsIcon(count)
+        DayColumnsIcon(columns)
         Text(
-            if (count == 1) "1 jour" else "$count jours",
+            label,
             color = Neo.Text,
             fontSize = 14.sp,
             // 520 n'existe pas en Roboto statique : le navigateur retient le plus lourd suivant, le gras.

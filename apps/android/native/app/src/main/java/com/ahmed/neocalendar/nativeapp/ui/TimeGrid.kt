@@ -199,7 +199,7 @@ fun TimeGridArea(
                 .gridDrag(state, scope, freeScroll, vertical = false, decay = decay),
         ) {
             TimeZoneCorner(zone, extraZones, railWidth)
-            DayColumns(state, dayCount, Modifier.weight(1f).fillMaxHeight()) { day -> DayHeader(day) }
+            DayColumns(state, dayCount, Modifier.weight(1f).fillMaxHeight()) { day -> DayHeader(day, compact = dayCount >= 5) }
         }
         AllDayBand(
             state = state,
@@ -297,11 +297,15 @@ private fun TimeZoneCorner(zone: ZoneId, extraZones: List<ZoneId>, railWidth: Dp
     }
 }
 
+/**
+ * L'en-tête d'un jour. À partir de cinq colonnes (la semaine), le jour tient en deux lettres, « sa 12 », comme chez
+ * Notion Calendar : « sam » et la case de 25 dp ne tiennent plus et rognent le numéro (« dim 1 » pour le 13).
+ */
 @Composable
-private fun DayHeader(day: Long) {
+private fun DayHeader(day: Long, compact: Boolean) {
     val date = LocalDate.ofEpochDay(day)
     val isToday = date == LocalDate.now()
-    val weekday = remember(day) { weekdayShort(date) }
+    val weekday = remember(day, compact) { weekdayShort(date).let { if (compact) it.take(2) else it } }
     val shadow = legibleShadow()
     Row(
         Modifier
@@ -322,7 +326,7 @@ private fun DayHeader(day: Long) {
                 style = TextStyle(shadow = shadow),
             )
         }
-        Spacer(Modifier.width(4.dp))
+        Spacer(Modifier.width(if (compact) 2.dp else 4.dp))
         Box(
             Modifier
                 .defaultMinSize(25.dp, 25.dp)

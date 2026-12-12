@@ -89,6 +89,12 @@ const val WRITE_IGNORED = "\u0000write-ignored"
 
 private const val DEVICE_PREFS = "neo_native"
 private const val KEY_DAY_COUNT = "dayCount"
+
+/** Le téléphone n'affiche jamais plus d'une semaine : au-delà, les colonnes deviennent illisibles. Le bureau garde 60. */
+const val ANDROID_MAX_DAY_COUNT = 7
+
+/** Le nombre de jours d'Android : celui des préférences, ramené à une semaine au plus (un réglage venu du bureau compris). */
+private fun androidDayCount(n: Int): Int = clampDayCount(n).coerceAtMost(ANDROID_MAX_DAY_COUNT)
 private const val KEY_ALLDAY_COLLAPSED = "allDayCollapsed"
 
 /** Deux rechargements du dossier ne se suivent pas à moins de 400 ms (inventaire §1). */
@@ -184,7 +190,7 @@ class NativeViewModel(app: Application) : AndroidViewModel(app) {
     private val _reloadError = MutableStateFlow<String?>(null)
     val reloadError: StateFlow<String?> = _reloadError.asStateFlow()
 
-    private val _dayCount = MutableStateFlow(clampDayCount(devicePrefs.getInt(KEY_DAY_COUNT, DEFAULT_DAY_COUNT)))
+    private val _dayCount = MutableStateFlow(androidDayCount(devicePrefs.getInt(KEY_DAY_COUNT, DEFAULT_DAY_COUNT)))
     val dayCount: StateFlow<Int> = _dayCount.asStateFlow()
 
     private val _allDayCollapsed = MutableStateFlow(devicePrefs.getBoolean(KEY_ALLDAY_COLLAPSED, false))
@@ -210,7 +216,7 @@ class NativeViewModel(app: Application) : AndroidViewModel(app) {
     private var computeJob: Job? = null
 
     fun setDayCount(n: Int) {
-        val clamped = clampDayCount(n)
+        val clamped = androidDayCount(n)
         _dayCount.value = clamped
         devicePrefs.edit().putInt(KEY_DAY_COUNT, clamped).apply()
     }
@@ -844,7 +850,7 @@ class NativeViewModel(app: Application) : AndroidViewModel(app) {
                 // Le dossier et le mode s'écrivent ensemble, hors du fil principal.
                 withContext(Dispatchers.IO) { WorkspaceLocation.chooseExternalTree(app, uri) }
                 importDeviceSettings(app, uri)
-                _dayCount.value = clampDayCount(devicePrefs.getInt(KEY_DAY_COUNT, DEFAULT_DAY_COUNT))
+                _dayCount.value = androidDayCount(devicePrefs.getInt(KEY_DAY_COUNT, DEFAULT_DAY_COUNT))
                 _allDayCollapsed.value = devicePrefs.getBoolean(KEY_ALLDAY_COLLAPSED, false)
                 icsSync.reloadStates()
             } catch (e: kotlinx.coroutines.CancellationException) {
