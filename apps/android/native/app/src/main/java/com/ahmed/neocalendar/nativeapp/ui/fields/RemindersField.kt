@@ -1,20 +1,13 @@
 package com.ahmed.neocalendar.nativeapp.ui.fields
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import com.ahmed.neocalendar.nativeapp.ui.Icon
+import com.ahmed.neocalendar.nativeapp.ui.CustomReminderPanel
+import com.ahmed.neocalendar.nativeapp.ui.ChoiceCard
 import com.ahmed.neocalendar.nativeapp.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,7 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -32,11 +24,8 @@ import androidx.compose.ui.text.withStyle
 import com.ahmed.neocalendar.nativeapp.ui.pressFill
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ahmed.neocalendar.core.reminders.ReminderUnit
 import com.ahmed.neocalendar.core.reminders.reminderChoices
 import com.ahmed.neocalendar.core.reminders.reminderLabelParts
-import com.ahmed.neocalendar.core.reminders.reminderMinutesFrom
-import com.ahmed.neocalendar.core.reminders.splitReminderDelay
 import com.ahmed.neocalendar.nativeapp.ui.Neo
 import com.ahmed.neocalendar.nativeapp.ui.NeoIcons
 
@@ -121,6 +110,7 @@ fun RemindersField(
     }
     if (customOpen) {
         CustomReminderDialog(
+            chosen = chosen.map { it.toInt() },
             onDismiss = { customOpen = false },
             onAdd = { minutes ->
                 customOpen = false
@@ -130,38 +120,8 @@ fun RemindersField(
     }
 }
 
+/** « Personnalisé… » de la fiche : la même page que dans les réglages, dans sa propre carte. */
 @Composable
-private fun CustomReminderDialog(onDismiss: () -> Unit, onAdd: (Int) -> Unit) {
-    val initial = splitReminderDelay(0)
-    var amount by remember { mutableStateOf(initial.amount) }
-    var unit by remember { mutableStateOf(initial.unit) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Neo.Surface,
-        title = { Text("Rappel personnalisé", color = Neo.Text, fontSize = 18.sp) },
-        text = {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    NumberBox(amount) { amount = it }
-                    Box(Modifier.width(10.dp))
-                    Text("avant", color = Neo.TextSecondary, fontSize = 14.sp)
-                }
-                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for ((choice, name) in listOf(ReminderUnit.Minutes to "minutes", ReminderUnit.Hours to "heures", ReminderUnit.Days to "jours")) {
-                        val on = unit == choice
-                        Box(
-                            Modifier.defaultMinSize(minHeight = 36.dp).clip(RoundedCornerShape(10.dp))
-                                .background(if (on) Neo.Accent.copy(alpha = 0.18f) else Neo.Hover)
-                                .border(1.dp, if (on) Neo.Accent else Neo.Border, RoundedCornerShape(10.dp))
-                                .clickable { unit = choice }
-                                .padding(horizontal = 12.dp),
-                            contentAlignment = Alignment.Center,
-                        ) { Text(name, color = if (on) Neo.Accent else Neo.Text, fontSize = 13.sp) }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextAction("Ajouter") { onAdd(reminderMinutesFrom(amount.toDouble(), unit)) } },
-        dismissButton = { TextAction("Annuler", color = Neo.TextSecondary, onClick = onDismiss) },
-    )
+private fun CustomReminderDialog(chosen: List<Int>, onDismiss: () -> Unit, onAdd: (Int) -> Unit) {
+    ChoiceCard("Rappel personnalisé", onDismiss) { CustomReminderPanel(chosen, onAdd) }
 }

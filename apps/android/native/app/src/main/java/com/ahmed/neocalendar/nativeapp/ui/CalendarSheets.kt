@@ -78,14 +78,7 @@ import com.ahmed.neocalendar.core.grid.COLOR_PICKER_PRESETS
 import com.ahmed.neocalendar.core.grid.hexToHsv
 import com.ahmed.neocalendar.core.grid.hsvToHex
 import com.ahmed.neocalendar.core.grid.normalizeHex
-import com.ahmed.neocalendar.core.preferences.REMINDER_CHOICES
-import com.ahmed.neocalendar.core.reminders.ReminderUnit
-import com.ahmed.neocalendar.core.reminders.reminderDelayLabel
-import com.ahmed.neocalendar.core.reminders.reminderListLabel
-import com.ahmed.neocalendar.core.reminders.reminderMinutesFrom
-import com.ahmed.neocalendar.core.reminders.splitReminderDelay
 import com.ahmed.neocalendar.core.workspace.validName
-import com.ahmed.neocalendar.nativeapp.ui.fields.NumberBox
 import com.ahmed.neocalendar.nativeapp.ui.theme.NeoFonts
 import kotlin.math.max
 
@@ -635,7 +628,7 @@ private class ColorPickerPositionProvider(private val anchor: Rect, private val 
 
 /** La carte d'un dialogue de choix (`.nc-choice-dialog` sur Android) : 300 dp, rayon 12, padding 6 4 4, ombre. */
 @Composable
-internal fun ChoiceCard(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun ChoiceCard(title: String, onDismiss: () -> Unit, onBack: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     NeoModal(onDismiss) {
         val shape = RoundedCornerShape(12.dp)
         Column(
@@ -652,7 +645,17 @@ internal fun ChoiceCard(title: String, onDismiss: () -> Unit, content: @Composab
                 .padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
-            UiText(title, size = 15.sp, weight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 6.dp))
+            if (onBack == null) {
+                UiText(title, size = 15.sp, weight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 6.dp))
+            } else {
+                // Une page dans la carte (« Personnalisé » des rappels) : la flèche ramène à la liste.
+                Row(Modifier.padding(start = 2.dp, end = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(36.dp).pressFill(RoundedCornerShape(8.dp), Neo.Hover, onClick = onBack), contentAlignment = Alignment.Center) {
+                        Icon(NeoIcons.ArrowLeft, "Retour", tint = Neo.TextSecondary, modifier = Modifier.size(18.dp))
+                    }
+                    UiText(title, size = 15.sp, weight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp))
+                }
+            }
             content()
         }
     }
@@ -678,72 +681,3 @@ internal fun ChoiceOption(label: String, note: String? = null, checked: Boolean 
     }
 }
 
-/**
- * Le rappel : celui de toute l'application (`inherited` nul) ou celui d'un calendrier (`minutes` nul = il suit le réglage de l'application).
- * Port de ReminderChoiceDialog.tsx : les lignes se cochent sans refermer le dialogue, « Personnalisé » ajoute un délai au compteur.
- * Chaque geste écrit aussitôt.
- */
-@Composable
-fun ReminderDialog(
-    title: String,
-    minutes: List<Long>?,
-    inherited: List<Long>?,
-    onPick: (List<Long>?) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var current by remember { mutableStateOf(minutes) }
-    val chosen = current.orEmpty()
-    val write = { next: List<Long>? -> current = next; onPick(next) }
-    val toggle = { value: Long ->
-        write(if (value in chosen) chosen - value else (chosen + value).sorted())
-    }
-    val presets = REMINDER_CHOICES.filter { it > 0 }
-    val extras = chosen.filter { it !in presets }
-    var amount by remember { mutableStateOf(splitReminderDelay(0).amount) }
-    var unit by remember { mutableStateOf(ReminderUnit.Minutes) }
-
-    ChoiceCard(title, onDismiss) {
-        if (inherited != null) {
-            ChoiceOption(
-                "Réglage de l'application",
-                reminderListLabel(inherited.map { it.toDouble() }),
-                checked = current == null,
-                muted = current != null,
-            ) { write(null); onDismiss() }
-        }
-        ChoiceOption("Aucun rappel", checked = current != null && chosen.isEmpty()) { write(emptyList()); onDismiss() }
-        for (preset in presets) ChoiceOption(reminderDelayLabel(preset.toDouble()), checked = preset in chosen) { toggle(preset) }
-        for (extra in extras) ChoiceOption(reminderDelayLabel(extra.toDouble()), checked = true) { toggle(extra) }
-        ChoiceOption("Personnalisé", onClick = null)
-        Row(
-            Modifier.padding(start = 10.dp, end = 10.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            NumberBox(amount) { amount = it }
-            for ((choice, label) in listOf(ReminderUnit.Minutes to "minutes", ReminderUnit.Hours to "heures", ReminderUnit.Days to "jours")) {
-                val on = unit == choice
-                Box(
-                    Modifier
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (on) Neo.Accent.copy(alpha = 0.18f) else Neo.Hover)
-                        .border(1.dp, if (on) Neo.Accent else Neo.Border, RoundedCornerShape(10.dp))
-                        .clickable { unit = choice }
-                        .padding(horizontal = 10.dp),
-                    contentAlignment = Alignment.Center,
-                ) { UiText(label, color = if (on) Neo.Accent else Neo.Text, size = 13.sp) }
-            }
-        }
-        Box(
-            Modifier
-                .padding(start = 10.dp, end = 10.dp, bottom = 6.dp)
-                .height(34.dp)
-                .clip(RoundedCornerShape(7.dp))
-                .background(Neo.Accent)
-                .clickable { toggle(reminderMinutesFrom(amount.toDouble(), unit).toLong()) }
-                .padding(horizontal = 14.dp),
-            contentAlignment = Alignment.Center,
-        ) { UiText("Ajouter", color = Neo.OnAccent, size = 13.sp, weight = FontWeight.SemiBold) }
-    }
-}
