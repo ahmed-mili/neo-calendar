@@ -30,10 +30,10 @@ android {
   applicationId = "com.ahmedmili.neocalendar"
   minSdk = 26
   targetSdk = 35
-  versionCode = 225
+  versionCode = 226
  buildFeatures { buildConfig = true }
 
-  versionName = "2.0.4"
+  versionName = "2.1.0"
   // Le moteur de synchronisation (libsyncthingnative.so) n'existe que pour ces trois ABI.
   ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
  }
