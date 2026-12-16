@@ -627,9 +627,7 @@ export default function ThemeWallpaperPicker({
                             <span className="nc-wallpaper-folder__count">
                                 {folder.images.length === 1
                                     ? t("1 image")
-                                    : `${folder.images.length} ${t(
-                                          "Folder images count"
-                                      )}`}
+                                    : `${folder.images.length} ${t("images")}`}
                             </span>
                         </div>
                         <button

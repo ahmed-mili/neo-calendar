@@ -80,7 +80,7 @@ describe("fond personnel : URL", () => {
         );
         // la vignette d'une URL de l'époque reste une vignette valide
         expect(thumbUrlOf(after)).toMatch(
-            /^http:\/\/neo-wallpaper\.localhost\/a\.jpg\?thumb&v=\d+$/
+            /^http:\/\/neo-wallpaper\.localhost\/a\.jpg\?thumb&e=\d+$/
         );
     });
 });

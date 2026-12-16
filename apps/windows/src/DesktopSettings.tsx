@@ -492,7 +492,10 @@ export default function DesktopSettings({
      * another, so there is nothing to confirm.
      */
     const applyWallpaper = (wallpaperId: WallpaperId) => {
-        setAppearance(setWallpaperId(appearance, wallpaperId));
+        // Un fond hérité de l'ancien réglage par thème est d'abord figé : sinon
+        // éteindre puis rallumer rendrait le fond par défaut, pas le sien.
+        const pinned = pinWallpaperId(appearance, legacyThemeId ?? themeId);
+        setAppearance(setWallpaperId(pinned, wallpaperId));
         setThemeMessage(null);
     };
 

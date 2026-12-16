@@ -643,12 +643,10 @@ const FR: Record<string, string> = {
     "Use your own background": "Utiliser votre propre arrière-plan",
     "Choose a wallpaper folder": "Choisir un dossier de fonds d'écran",
     "Choose a folder": "Choisir un dossier",
-    "Folder images count": "images",
+    images: "images",
     "1 image": "1 image",
     "No image in this folder":
         "Aucune image dans ce dossier, ou dossier introuvable.",
-    "Images are read in place, subfolders included":
-        "Les images sont lues sur place, sous-dossiers compris.",
     Themes: "Thèmes",
     "System mode": "Mode système",
     "Light mode": "Mode clair",

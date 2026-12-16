@@ -67,11 +67,12 @@ export function isFolderUrl(url: string): boolean {
     return url.startsWith(FOLDER_ORIGIN);
 }
 
-/** La vignette d'une URL d'original de dossier (l'époque devient la version). */
+/** La vignette d'une URL d'original de dossier. L'époque reste un `e` : passée en
+ *  version, elle ferait garder la vignette en cache d'un lancement à l'autre. */
 export function folderThumbOfUrl(url: string): string {
     const [base, query = ""] = url.split("?");
     const e = new URLSearchParams(query).get("e");
-    return `${base}?thumb${e ? `&v=${e}` : ""}`;
+    return `${base}?thumb${e ? `&e=${e}` : ""}`;
 }
 
 export async function loadWallpaperFolder(): Promise<WallpaperFolder | null> {

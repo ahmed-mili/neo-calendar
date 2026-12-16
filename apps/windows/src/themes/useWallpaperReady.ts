@@ -24,18 +24,28 @@ export function useWallpaperReady(imageUrl: string | null): boolean {
     useEffect(() => {
         if (!folder || !imageUrl) return;
         let alive = true;
+        let missing = false;
+        const settle = (found: boolean) => {
+            if (!alive) return;
+            missing = !found;
+            setFileOk(found);
+        };
         const probe = () => {
             const image = new Image();
-            image.onload = () => alive && setFileOk(true);
-            image.onerror = () => alive && setFileOk(false);
+            image.onload = () => settle(true);
+            image.onerror = () => settle(false);
             image.src = imageUrl;
+        };
+        // Une image affichée n'est pas relue à chaque retour sur la fenêtre.
+        const retry = () => {
+            if (missing) probe();
         };
         setFileOk(true);
         probe();
-        window.addEventListener("focus", probe);
+        window.addEventListener("focus", retry);
         return () => {
             alive = false;
-            window.removeEventListener("focus", probe);
+            window.removeEventListener("focus", retry);
         };
     }, [folder, imageUrl]);
 
