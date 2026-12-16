@@ -41,7 +41,7 @@ describe("the wallpaper catalogue offered to a device", () => {
     });
 
     /*
-     * A phone and a desktop are offered the same twenty photographs, each in
+     * A phone and a desktop are offered the same fourteen photographs, each in
      * the shape its screen wants. Before, a photograph belonged to one device
      * or the other, so choosing the pretty one on a phone meant it was simply
      * absent — half a catalogue per device for no reason but the crop.
@@ -54,7 +54,7 @@ describe("the wallpaper catalogue offered to a device", () => {
                 .sort();
 
         expect(photographs("android")).toEqual(photographs("pc"));
-        expect(photographs("pc")).toHaveLength(20);
+        expect(photographs("pc")).toHaveLength(14);
     });
 
     it("gives the phone the upright crop and the desktop the wide one", () => {
@@ -71,6 +71,31 @@ describe("the wallpaper catalogue offered to a device", () => {
             "landscape",
             "/themes/neo-wallpapers/starlit-snow-peak.jpg",
         ]);
+    });
+
+    // Les six photos retirées ne sont plus proposées, mais restent résolubles
+    // pour qui les avait déjà choisies.
+    it("keeps retired photos resolvable without offering them", () => {
+        const retired = [
+            "whale-tail-cliffs",
+            "steep-blue-ridges",
+            "sunlit-canyon",
+            "gapstow-autumn",
+            "white-forest-flowers",
+            "golden-snow-range",
+        ];
+        for (const id of retired) {
+            for (const variant of [id, `${id}-portrait`]) {
+                expect(getWallpaper(variant as never).id).toBe(variant);
+                expect(getWallpaper(variant as never).retired).toBe(true);
+                for (const runtime of ["android", "pc"] as const) {
+                    expect(
+                        getWallpapersForRuntime(runtime).map((w) => w.id)
+                    ).not.toContain(variant);
+                }
+            }
+        }
+        expect(WALLPAPERS.filter((w) => w.retired)).toHaveLength(12);
     });
 
     // A catalogue entry whose photo never shipped shows the user an empty

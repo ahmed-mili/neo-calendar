@@ -27,6 +27,8 @@ export interface AppearancePreferences {
     themeOverrides: Partial<Record<ThemeId, ThemeCustomization>>;
     /** Fond d'écran commun à tous les thèmes. Absent : le fond du thème actuel, puis le défaut. */
     wallpaperId?: WallpaperId;
+    /** Le fond d'avant l'interrupteur éteint (`"none"`) : l'allumer le rend. */
+    previousWallpaperId?: WallpaperId;
 }
 
 export interface EffectiveThemeAppearance {
@@ -140,6 +142,10 @@ export function normalizeAppearancePreferences(
         ...(isWallpaperId(input.wallpaperId)
             ? { wallpaperId: input.wallpaperId }
             : {}),
+        ...(isWallpaperId(input.previousWallpaperId) &&
+        input.previousWallpaperId !== "none"
+            ? { previousWallpaperId: input.previousWallpaperId }
+            : {}),
     };
 }
 
@@ -205,7 +211,30 @@ export function setWallpaperId(
     preferences: AppearancePreferences,
     wallpaperId: WallpaperId
 ): AppearancePreferences {
-    return saveAppearancePreferences({ ...preferences, wallpaperId });
+    // Éteindre retient le fond quitté ; tout autre choix efface ce souvenir.
+    const { previousWallpaperId: _old, ...rest } = preferences;
+    const leaving = preferences.wallpaperId;
+    const previous =
+        wallpaperId === "none"
+            ? leaving && leaving !== "none"
+                ? leaving
+                : _old
+            : undefined;
+    return saveAppearancePreferences({
+        ...rest,
+        wallpaperId,
+        ...(previous ? { previousWallpaperId: previous } : {}),
+    });
+}
+
+/** Le fond à rendre quand on rallume l'interrupteur : le dernier, sinon le défaut. */
+export function restoreWallpaperId(
+    preferences: AppearancePreferences
+): WallpaperId {
+    const previous = preferences.previousWallpaperId;
+    return previous && previous !== "none"
+        ? previous
+        : getRuntimeDefaultWallpaperId();
 }
 
 /**
@@ -219,7 +248,10 @@ export function pinWallpaperId(
     themeId: string
 ): AppearancePreferences {
     if (preferences.wallpaperId !== undefined) return preferences;
-    return setWallpaperId(preferences, resolveWallpaperId(preferences, themeId));
+    return setWallpaperId(
+        preferences,
+        resolveWallpaperId(preferences, themeId)
+    );
 }
 
 /**
@@ -256,7 +288,10 @@ export function setThemeCustomization(
     if (kept && !normalized.wallpaperId) normalized.wallpaperId = kept;
     return saveAppearancePreferences({
         ...preferences,
-        themeOverrides: { ...preferences.themeOverrides, [themeId]: normalized },
+        themeOverrides: {
+            ...preferences.themeOverrides,
+            [themeId]: normalized,
+        },
     });
 }
 

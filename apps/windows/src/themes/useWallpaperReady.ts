@@ -4,6 +4,7 @@ import {
     isReady,
     WALLPAPER_READY_EVENT,
 } from "./wallpaperDownload";
+import { isFolderUrl } from "./wallpaperFolder";
 
 /**
  * Le fond choisi est-il là ? Sinon, aller le chercher.
@@ -14,6 +15,30 @@ import {
  * sont livrées avec l'application, c'est toujours `true` du premier coup.
  */
 export function useWallpaperReady(imageUrl: string | null): boolean {
+    const folder = !!imageUrl && isFolderUrl(imageUrl);
+    // Un fond personnel est lu sur place : vrai d'emblée (rien avant le premier
+    // écran), puis faux si l'image est introuvable (disque absent, fichier
+    // supprimé), avec un nouvel essai au retour sur la fenêtre.
+    const [fileOk, setFileOk] = useState(true);
+
+    useEffect(() => {
+        if (!folder || !imageUrl) return;
+        let alive = true;
+        const probe = () => {
+            const image = new Image();
+            image.onload = () => alive && setFileOk(true);
+            image.onerror = () => alive && setFileOk(false);
+            image.src = imageUrl;
+        };
+        setFileOk(true);
+        probe();
+        window.addEventListener("focus", probe);
+        return () => {
+            alive = false;
+            window.removeEventListener("focus", probe);
+        };
+    }, [folder, imageUrl]);
+
     const [ready, setReady] = useState(() => isReady(imageUrl));
 
     useEffect(() => {
@@ -30,5 +55,5 @@ export function useWallpaperReady(imageUrl: string | null): boolean {
         };
     }, [imageUrl]);
 
-    return ready;
+    return folder ? fileOk : ready;
 }

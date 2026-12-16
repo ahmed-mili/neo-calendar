@@ -1,3 +1,5 @@
+import { folderThumbOfUrl, isFolderUrl } from "./wallpaperFolder";
+
 /*
  * Chercher un fond d'écran quand on le choisit, et pas avant.
  *
@@ -59,6 +61,7 @@ export function fileNameOf(imageUrl: string): string {
  *  Le sélecteur n'affiche QUE des vignettes : à 23 Ko pièce, parcourir cent
  *  fonds coûte 2,3 Mo au lieu des 44 Mo que coûteraient les originaux. */
 export function thumbUrlOf(imageUrl: string): string {
+    if (isFolderUrl(imageUrl)) return folderThumbOfUrl(imageUrl);
     const slash = imageUrl.lastIndexOf("/");
     return `${imageUrl.slice(0, slash)}/thumbs/${imageUrl.slice(slash + 1)}`;
 }

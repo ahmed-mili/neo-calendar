@@ -64,6 +64,7 @@ import com.ahmed.neocalendar.core.appearance.NO_WALLPAPER
 import com.ahmed.neocalendar.core.appearance.ThemeCustomization
 import com.ahmed.neocalendar.core.appearance.ThemeDefinition
 import com.ahmed.neocalendar.core.appearance.ThemeImport
+import com.ahmed.neocalendar.core.appearance.OFFERED_WALLPAPERS
 import com.ahmed.neocalendar.core.appearance.WALLPAPER_PHOTOS
 import com.ahmed.neocalendar.core.appearance.Wallpaper
 import com.ahmed.neocalendar.core.appearance.argbOfHex
@@ -462,7 +463,7 @@ private fun WallpaperDialog(selected: String, accent: String, surface: String, o
     LaunchedEffect(Unit) { installed = withContext(Dispatchers.IO) { WallpaperDownloads.installed(context) } }
     val have = installed ?: emptySet()
     val running = batch != null && batch!!.done < batch!!.total
-    val missingAll = if (installed == null) emptyList() else missingWallpapers(WALLPAPER_PHOTOS, have)
+    val missingAll = if (installed == null) emptyList() else missingWallpapers(OFFERED_WALLPAPERS, have)
 
     suspend fun fetch(wallpaper: Wallpaper): Boolean {
         val error = withContext(Dispatchers.IO) { WallpaperDownloads.download(context, wallpaper.file) }

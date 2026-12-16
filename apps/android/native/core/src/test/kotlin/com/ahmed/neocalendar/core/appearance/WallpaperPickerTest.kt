@@ -7,17 +7,27 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WallpaperPickerTest {
-    @Test fun `le catalogue a vingt photos portrait et sept categories`() {
+    @Test fun `six photos retirees ne sont plus proposees mais restent connues`() {
+        assertEquals(20, WALLPAPER_PHOTOS.size)
+        assertEquals(14, OFFERED_WALLPAPERS.size)
+        assertEquals(6, WALLPAPER_PHOTOS.count { it.retired })
+        assertTrue(isKnownWallpaperId("whale-tail-cliffs-portrait"))
+        assertEquals("Baleine sous les falaises", WALLPAPER_PHOTOS.first { it.id == "whale-tail-cliffs-portrait" }.label)
+        assertTrue(wallpapersInCategory("all").none { it.retired })
+        assertTrue(missingWallpapers(OFFERED_WALLPAPERS, emptySet()).none { it.retired })
+    }
+
+    @Test fun `le catalogue a vingt photos portrait, six categories proposees`() {
         assertEquals(20, WALLPAPER_PHOTOS.size)
         assertTrue(WALLPAPER_PHOTOS.all { it.id.endsWith("-portrait") })
-        assertEquals(7, availableCategories().size)
+        assertEquals(6, availableCategories().size) // plus de desert : sa seule photo est retiree
         assertTrue(WALLPAPER_PHOTOS.any { it.id == DEFAULT_ANDROID_WALLPAPER_ID })
     }
 
     @Test fun `ce qui manque ne compte que les fichiers absents`() {
         val installed = setOf("starlit-snow-peak-portrait.jpg")
-        val missing = missingWallpapers(WALLPAPER_PHOTOS, installed)
-        assertEquals(19, missing.size)
+        val missing = missingWallpapers(OFFERED_WALLPAPERS, installed)
+        assertEquals(13, missing.size)
         assertFalse(missing.any { it.id == "starlit-snow-peak-portrait" })
     }
 
@@ -31,7 +41,7 @@ class WallpaperPickerTest {
     }
 
     @Test fun `un filtre garde la categorie`() {
-        assertEquals(WALLPAPER_PHOTOS.size, wallpapersInCategory("all").size)
+        assertEquals(OFFERED_WALLPAPERS.size, wallpapersInCategory("all").size)
         assertTrue(wallpapersInCategory("night").all { it.category == "night" })
         assertEquals(3, wallpapersInCategory("night").size)
     }

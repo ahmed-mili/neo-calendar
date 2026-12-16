@@ -1,4 +1,9 @@
 import { WallpaperCredit } from "./wallpaperCredit";
+import {
+    folderImageUrl,
+    folderPathOf,
+    isFolderWallpaper,
+} from "./wallpaperFolder";
 
 export const WALLPAPER_IDS = [
     "theme-default",
@@ -45,7 +50,7 @@ export const WALLPAPER_IDS = [
     "none",
 ] as const;
 
-export type WallpaperId = (typeof WALLPAPER_IDS)[number];
+export type WallpaperId = (typeof WALLPAPER_IDS)[number] | `folder:${string}`;
 export type WallpaperTarget = "android" | "pc" | "universal";
 export type WallpaperAspect = "portrait" | "landscape" | "adaptive";
 
@@ -94,10 +99,15 @@ export interface WallpaperDefinition {
     credit?: WallpaperCredit;
     /** Absent only for the two non-photos above. */
     category?: WallpaperCategory;
+    /**
+     * Photo retirée de la galerie : plus proposée, mais jamais supprimée, parce
+     * que d'autres utilisateurs l'ont peut-être déjà choisie.
+     */
+    retired?: boolean;
 }
 
 /**
- * Les vingt photos, chacune livrée dans les deux formats.
+ * Les vingt photos (six retirées de la galerie), chacune livrée dans les deux formats.
  *
  * Le catalogue est monté à partir de cette table plutôt qu'écrit deux fois :
  * une photo, c'est un auteur, une page et un texte — le format d'écran est ce
@@ -123,6 +133,7 @@ interface CataloguePhoto {
     /** Sa page chez Unsplash — l'original, en pleine résolution. */
     readonly page: string;
     readonly category: WallpaperCategory;
+    readonly retired?: boolean;
 }
 
 const PHOTOS: readonly CataloguePhoto[] = [
@@ -170,6 +181,7 @@ const PHOTOS: readonly CataloguePhoto[] = [
         author: "NIR HIMI",
         page: "https://unsplash.com/photos/canyon-desertique-baigne-de-soleil-avec-des-formations-rocheuses-et-une-vegetation-clairsemee-Rv2yB04plX8",
         category: "desert",
+        retired: true,
     },
     {
         id: "whale-tail-cliffs",
@@ -179,6 +191,7 @@ const PHOTOS: readonly CataloguePhoto[] = [
         author: "Marek Piwnicki",
         page: "https://unsplash.com/photos/queue-de-baleine-emergeant-de-leau-sombre-pres-des-falaises-rocheuses-tv8swoH1aOY",
         category: "ocean",
+        retired: true,
     },
     {
         id: "white-forest-flowers",
@@ -188,6 +201,7 @@ const PHOTOS: readonly CataloguePhoto[] = [
         author: "Kasia Gajek",
         page: "https://unsplash.com/photos/fleurs-blanches-dans-la-foret-pendant-la-journee-Dpf1iwtX2Yo",
         category: "forest",
+        retired: true,
     },
     {
         id: "golden-gate-night",
@@ -233,6 +247,7 @@ const PHOTOS: readonly CataloguePhoto[] = [
         author: "Marek Piwnicki",
         page: "https://unsplash.com/photos/montagnes-escarpees-sous-un-ciel-bleu-avec-des-nuages-blancs-I3HjjiGRnko",
         category: "mountains",
+        retired: true,
     },
     {
         id: "golden-snow-range",
@@ -242,6 +257,7 @@ const PHOTOS: readonly CataloguePhoto[] = [
         author: "Marek Piwnicki",
         page: "https://unsplash.com/photos/majestueuses-montagnes-enneigees-baignees-dun-soleil-dore-VksMwErxR9c",
         category: "mountains",
+        retired: true,
     },
     {
         id: "gapstow-autumn",
@@ -251,6 +267,7 @@ const PHOTOS: readonly CataloguePhoto[] = [
         author: "Juan Di Nella",
         page: "https://unsplash.com/photos/pont-de-gapstow-a-lautomne-a-new-york-ne1X1c9M0Hg",
         category: "autumn",
+        retired: true,
     },
     {
         id: "coastal-hills-dusk",
@@ -332,6 +349,7 @@ function bothFormats(photo: CataloguePhoto): WallpaperDefinition[] {
             aspect: "landscape",
             credit,
             category: photo.category,
+            ...(photo.retired ? { retired: true } : {}),
         },
         {
             id: photo.portraitId,
@@ -343,6 +361,7 @@ function bothFormats(photo: CataloguePhoto): WallpaperDefinition[] {
             aspect: "portrait",
             credit,
             category: photo.category,
+            ...(photo.retired ? { retired: true } : {}),
         },
     ];
 }
@@ -372,7 +391,8 @@ export const WALLPAPERS: readonly WallpaperDefinition[] = [
 export function isWallpaperId(value: unknown): value is WallpaperId {
     return (
         typeof value === "string" &&
-        (WALLPAPER_IDS as readonly string[]).includes(value)
+        ((WALLPAPER_IDS as readonly string[]).includes(value) ||
+            isFolderWallpaper(value))
     );
 }
 
@@ -399,9 +419,26 @@ export function getRuntimeDefaultWallpaperId(): WallpaperId {
         : DEFAULT_WALLPAPER_ID;
 }
 
+/** Un fond du dossier personnel : décrit à la volée, il n'est dans aucune table. */
+function folderWallpaper(id: `folder:${string}`): WallpaperDefinition {
+    const path = folderPathOf(id);
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    const dot = name.lastIndexOf(".");
+    return {
+        id,
+        label: dot > 0 ? name.slice(0, dot) : name,
+        description: "",
+        imageUrl: folderImageUrl(path),
+        previewStyle: "image",
+        target: "pc",
+        aspect: "adaptive",
+    };
+}
+
 export function getWallpaper(
     id: WallpaperId | string | null | undefined
 ): WallpaperDefinition {
+    if (isFolderWallpaper(id)) return folderWallpaper(id);
     return (
         WALLPAPERS.find((wallpaper) => wallpaper.id === id) ??
         WALLPAPERS.find(
@@ -425,7 +462,8 @@ export function getWallpapersForRuntime(
 ): readonly WallpaperDefinition[] {
     return WALLPAPERS.filter(
         (wallpaper) =>
-            wallpaper.target === "universal" || wallpaper.target === runtime
+            !wallpaper.retired &&
+            (wallpaper.target === "universal" || wallpaper.target === runtime)
     );
 }
 

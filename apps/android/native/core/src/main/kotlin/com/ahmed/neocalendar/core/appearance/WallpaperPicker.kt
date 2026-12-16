@@ -26,11 +26,11 @@ fun batchNote(progress: BatchProgress?, missing: Int): String? {
 
 /** La liste d'une catégorie ; « all » les montre toutes. Le fond du thème et « Aucun » restent sous tout filtre, ils n'ont pas de catégorie. */
 fun wallpapersInCategory(category: String): List<Wallpaper> =
-    if (category == "all") WALLPAPER_PHOTOS else WALLPAPER_PHOTOS.filter { it.category == category }
+    if (category == "all") OFFERED_WALLPAPERS else OFFERED_WALLPAPERS.filter { it.category == category }
 
 /** Les catégories que le catalogue représente (toutes les sept, aujourd'hui). */
 fun availableCategories(): List<Pair<String, String>> =
-    WALLPAPER_CATEGORIES.filter { (key, _) -> WALLPAPER_PHOTOS.any { it.category == key } }
+    WALLPAPER_CATEGORIES.filter { (key, _) -> OFFERED_WALLPAPERS.any { it.category == key } }
 
 /** La ligne de crédit sous le nom (`creditByline`) : « Photo de Uran Wang ». */
 fun wallpaperCredit(wallpaper: Wallpaper): String = "Photo de ${wallpaper.author}"
