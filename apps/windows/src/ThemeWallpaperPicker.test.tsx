@@ -210,7 +210,9 @@ describe("ThemeWallpaperPicker (bureau)", () => {
             img.dispatchEvent(new Event("error"));
         });
         expect(
-            document.querySelectorAll(".nc-wallpaper-thumb--broken")
+            document.querySelectorAll(
+                ".nc-wallpaper-cell .nc-wallpaper-tile__empty"
+            )
         ).toHaveLength(1);
         expect(
             document.querySelectorAll(".nc-wallpaper-cell img")

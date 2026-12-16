@@ -4,6 +4,7 @@ import {
     ChevronRight,
     Download,
     FolderOpen,
+    ImageOff,
     Loader2,
     RotateCcw,
 } from "lucide-react";
@@ -82,15 +83,17 @@ function UnsplashMark() {
 }
 
 /** Une image qui peut manquer (fichier supprimé, disque absent, illisible) :
- *  sa case reste alors neutre au lieu d'afficher une icône d'image cassée. */
-function ThumbImage({ src, className }: { src: string; className?: string }) {
+ *  sa case montre alors une icône de l'app, pas l'image cassée du navigateur. */
+function ThumbImage({ src }: { src: string }) {
     const [broken, setBroken] = useState(false);
     useEffect(() => setBroken(false), [src]);
     return broken ? (
-        <span className={`${className ?? ""} nc-wallpaper-thumb--broken`} />
+        <span className="nc-wallpaper-tile__empty">
+            <ImageOff size={24} />
+        </span>
     ) : (
         <img
-            className={className}
+            className="nc-wallpaper-tile__img"
             src={src}
             alt=""
             loading="lazy"
@@ -564,10 +567,7 @@ export default function ThemeWallpaperPicker({
                     active={builtinActive}
                     onClick={() => setView("builtin")}
                 >
-                    <ThumbImage
-                        src={thumbUrlOf(builtinShown.imageUrl ?? "")}
-                        className="nc-wallpaper-tile__img"
-                    />
+                    <ThumbImage src={thumbUrlOf(builtinShown.imageUrl ?? "")} />
                 </WallpaperTile>
                 <WallpaperTile
                     label={ownName}
@@ -575,10 +575,7 @@ export default function ThemeWallpaperPicker({
                     onClick={() => setView("folder")}
                 >
                     {ownThumb ? (
-                        <ThumbImage
-                            src={ownThumb}
-                            className="nc-wallpaper-tile__img"
-                        />
+                        <ThumbImage src={ownThumb} />
                     ) : (
                         <span className="nc-wallpaper-tile__empty">
                             <FolderOpen size={32} />
@@ -622,7 +619,7 @@ export default function ThemeWallpaperPicker({
                                 className="nc-wallpaper-folder__path"
                                 title={folder.folder}
                             >
-                                {folder.folder}
+                                <bdi>{folder.folder}</bdi>
                             </span>
                             <span className="nc-wallpaper-folder__count">
                                 {folder.images.length === 1
@@ -669,18 +666,19 @@ export default function ThemeWallpaperPicker({
                                         className="nc-wallpaper-cell"
                                         onClick={() => onChange(id)}
                                     >
-                                        <ThumbImage
-                                            src={folderThumbUrl(
-                                                image.path,
-                                                image.version
+                                        <span className="nc-wallpaper-tile__thumb">
+                                            <ThumbImage
+                                                src={folderThumbUrl(
+                                                    image.path,
+                                                    image.version
+                                                )}
+                                            />
+                                            {selected && (
+                                                <span className="nc-wallpaper-tile__badge">
+                                                    <Check size={14} />
+                                                </span>
                                             )}
-                                            className="nc-wallpaper-cell__img"
-                                        />
-                                        {selected && (
-                                            <span className="nc-wallpaper-tile__badge">
-                                                <Check size={14} />
-                                            </span>
-                                        )}
+                                        </span>
                                     </button>
                                 );
                             })}

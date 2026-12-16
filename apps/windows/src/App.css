@@ -6800,6 +6800,11 @@ body:not(.nc-platform-android).nc-settings-closing
     max-height: min(84vh, 760px);
 }
 
+/* Un dossier bien rempli se parcourt à la largeur de la galerie intégrée. */
+.nc-choice-dialog:has(.nc-wallpaper-folder) {
+    width: min(920px, 100%);
+}
+
 .nc-wallpaper-home {
     display: grid;
     gap: 14px;
@@ -6813,10 +6818,25 @@ body:not(.nc-platform-android).nc-settings-closing
     background: color-mix(in srgb, var(--text-normal) 4%, transparent);
 }
 
+/* Pas d'icône devant l'interrupteur : sans sa colonne, le libellé s'aligne. */
+.nc-choice-dialog .nc-wallpaper-home__card .nc-set-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.nc-choice-dialog .nc-wallpaper-home__card .nc-set-row__label {
+    grid-column: 1;
+}
+
+.nc-choice-dialog .nc-wallpaper-home__card .nc-set-row__trailing {
+    grid-column: 2;
+}
+
+/* Les tuiles et les cases portent 8 px de marge, que le survol remplit ; la
+   grille les reprend pour que les images tombent au bord de la carte. */
 .nc-wallpaper-home__tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    margin: 0 -8px;
     transition: opacity 140ms ease;
 }
 
@@ -6839,25 +6859,26 @@ body:not(.nc-platform-android).nc-settings-closing
     font: inherit;
     font-size: 13px;
     cursor: pointer;
+    transition: background var(--nc-transition-fast);
 }
 
-.nc-wallpaper-tile__thumb,
-.nc-wallpaper-cell {
+.nc-wallpaper-tile:hover,
+.nc-wallpaper-cell:hover {
+    background: var(--nc-bg-hover, var(--background-modifier-hover));
+}
+
+.nc-wallpaper-tile__thumb {
     position: relative;
     display: block;
     overflow: hidden;
     border: 1px solid var(--nc-border, var(--background-modifier-border));
     border-radius: 10px;
-    background: var(--nc-bg-hover, var(--background-modifier-hover));
-}
-
-.nc-wallpaper-tile__thumb {
+    background: color-mix(in srgb, var(--text-normal) 6%, transparent);
     aspect-ratio: 4 / 3;
 }
 
-.nc-wallpaper-tile:hover .nc-wallpaper-tile__thumb,
-.nc-wallpaper-cell:hover {
-    border-color: var(--text-muted);
+.nc-wallpaper-cell .nc-wallpaper-tile__thumb {
+    aspect-ratio: 16 / 9;
 }
 
 .nc-wallpaper-tile:focus-visible .nc-wallpaper-tile__thumb,
@@ -6867,22 +6888,14 @@ body:not(.nc-platform-android).nc-settings-closing
     outline-offset: 2px;
 }
 
-.nc-wallpaper-tile__img,
-.nc-wallpaper-cell__img {
+.nc-wallpaper-tile__img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-/* Image absente ou illisible : une case neutre, la grille continue. */
-.nc-wallpaper-thumb--broken {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: var(--nc-bg-hover, var(--background-modifier-hover));
-}
-
+/* Aucune image à montrer, ou image illisible : une icône sur fond neutre. */
 .nc-wallpaper-tile__empty {
     display: grid;
     place-items: center;
@@ -6914,7 +6927,7 @@ body:not(.nc-platform-android).nc-settings-closing
 }
 
 .nc-wallpaper-tile[aria-pressed="true"] .nc-wallpaper-tile__thumb,
-.nc-wallpaper-cell[aria-selected="true"] {
+.nc-wallpaper-cell[aria-selected="true"] .nc-wallpaper-tile__thumb {
     border-color: var(--nc-accent);
 }
 
@@ -6953,7 +6966,7 @@ body:not(.nc-platform-android).nc-settings-closing
     border: 1px solid var(--nc-border, var(--background-modifier-border));
     border-radius: 9px;
     color: var(--text-normal);
-    background: transparent;
+    background: color-mix(in srgb, var(--text-normal) 6%, transparent);
     box-shadow: none;
     font: inherit;
     font-size: 13px;
@@ -6961,7 +6974,7 @@ body:not(.nc-platform-android).nc-settings-closing
 }
 
 .nc-wallpaper-folder__button:hover {
-    border-color: var(--text-muted);
+    background: var(--nc-bg-hover, var(--background-modifier-hover));
 }
 
 .nc-wallpaper-folder__empty {
@@ -6972,15 +6985,20 @@ body:not(.nc-platform-android).nc-settings-closing
 
 .nc-wallpaper-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    margin: 0 -8px;
 }
 
 .nc-wallpaper-cell {
-    padding: 0;
-    aspect-ratio: 16 / 10;
+    min-width: 0;
+    display: block;
+    padding: 8px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
     box-shadow: none;
     cursor: pointer;
+    transition: background var(--nc-transition-fast);
 }
 
 .nc-wallpaper-pick {
@@ -6988,7 +7006,8 @@ body:not(.nc-platform-android).nc-settings-closing
     place-content: center;
     justify-items: center;
     gap: 12px;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
+    margin: 0 8px 8px;
     padding: 0;
     border: 1px solid var(--nc-border, var(--background-modifier-border));
     border-radius: 10px;
@@ -7001,6 +7020,6 @@ body:not(.nc-platform-android).nc-settings-closing
 }
 
 .nc-wallpaper-pick:hover {
-    border-color: var(--text-muted);
+    background: var(--nc-bg-hover, var(--background-modifier-hover));
     color: var(--text-normal);
 }
