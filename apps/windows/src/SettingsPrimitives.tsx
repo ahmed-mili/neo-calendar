@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronRight, RotateCcw } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, RotateCcw, X } from "lucide-react";
 import { t } from "../../../src/ui/i18n";
 
 /**
@@ -283,25 +283,45 @@ export function SettingsDialog({
     title,
     icon,
     onClose,
+    onBack,
+    showClose,
     children,
 }: {
     title: string;
     icon?: React.ReactNode;
     onClose: () => void;
+    /** Une sous-page : flèche de retour, et Échap revient au lieu de fermer. */
+    onBack?: () => void;
+    /** Croix en haut à droite (toujours là avec `onBack`). */
+    showClose?: boolean;
     children: React.ReactNode;
 }) {
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
                 event.stopPropagation();
-                onClose();
+                (onBack ?? onClose)();
             }
         };
         // Capture, so the settings' own Escape handler does not also fire and
         // walk a page back behind the dialog that just closed.
         window.addEventListener("keydown", onKeyDown, true);
         return () => window.removeEventListener("keydown", onKeyDown, true);
-    }, [onClose]);
+    }, [onClose, onBack]);
+
+    const heading = (
+        <h2 className="nc-choice-dialog__title">
+            {icon && (
+                <span
+                    className="nc-choice-dialog__title-icon"
+                    aria-hidden="true"
+                >
+                    {icon}
+                </span>
+            )}
+            {title}
+        </h2>
+    );
 
     const panel = (
         <div
@@ -316,17 +336,31 @@ export function SettingsDialog({
                 aria-modal="true"
                 aria-label={title}
             >
-                <h2 className="nc-choice-dialog__title">
-                    {icon && (
-                        <span
-                            className="nc-choice-dialog__title-icon"
-                            aria-hidden="true"
+                {onBack || showClose ? (
+                    <div className="nc-choice-dialog__head">
+                        {onBack && (
+                            <button
+                                type="button"
+                                className="nc-choice-dialog__back"
+                                aria-label={t("Back")}
+                                onClick={onBack}
+                            >
+                                <ArrowLeft size={18} />
+                            </button>
+                        )}
+                        {heading}
+                        <button
+                            type="button"
+                            className="nc-choice-dialog__close"
+                            aria-label={t("Close")}
+                            onClick={onClose}
                         >
-                            {icon}
-                        </span>
-                    )}
-                    {title}
-                </h2>
+                            <X size={18} />
+                        </button>
+                    </div>
+                ) : (
+                    heading
+                )}
                 <div className="nc-choice-dialog__body">{children}</div>
             </section>
         </div>

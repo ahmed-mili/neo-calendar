@@ -3,6 +3,7 @@ import {
     Check,
     ChevronRight,
     Download,
+    FolderOpen,
     Loader2,
     RotateCcw,
 } from "lucide-react";
@@ -30,7 +31,21 @@ import {
     missingWallpapers,
 } from "./themes/wallpaperBatch";
 import { openDesktopExternalTarget as openExternalTarget } from "./platform/desktopCalendarStore";
-import { SettingsDialog } from "./SettingsPrimitives";
+import { SettingsDialog, SettingsToggleRow } from "./SettingsPrimitives";
+import {
+    loadAppearancePreferences,
+    restoreWallpaperId,
+} from "./themes/appearancePreferences";
+import {
+    bumpFolderEpoch,
+    chooseWallpaperFolder,
+    folderThumbUrl,
+    folderWallpaperId,
+    isFolderWallpaper,
+    loadWallpaperFolder,
+    openWallpaperFolder,
+    type WallpaperFolder,
+} from "./themes/wallpaperFolder";
 import { t } from "../../../src/ui/i18n";
 
 interface ThemeWallpaperPickerProps {
@@ -64,6 +79,64 @@ function UnsplashMark() {
             <path d="M7.5 6.75V0h9v6.75h-9zm9 3.75H24V24H0V10.5h7.5v6.75h9V10.5z" />
         </svg>
     );
+}
+
+/** Une image qui peut manquer (fichier supprimé, disque absent, illisible) :
+ *  sa case reste alors neutre au lieu d'afficher une icône d'image cassée. */
+function ThumbImage({ src, className }: { src: string; className?: string }) {
+    const [broken, setBroken] = useState(false);
+    useEffect(() => setBroken(false), [src]);
+    return broken ? (
+        <span className={`${className ?? ""} nc-wallpaper-thumb--broken`} />
+    ) : (
+        <img
+            className={className}
+            src={src}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            onError={() => setBroken(true)}
+        />
+    );
+}
+
+/** Une tuile de l'accueil : grande vignette, nom dessous, pastille si active. */
+function WallpaperTile({
+    label,
+    active,
+    onClick,
+    children,
+}: {
+    label: string;
+    active: boolean;
+    onClick: () => void;
+    children: React.ReactNode;
+}) {
+    return (
+        <button
+            type="button"
+            className="nc-wallpaper-tile"
+            aria-pressed={active}
+            onClick={onClick}
+        >
+            <span className="nc-wallpaper-tile__thumb">
+                {children}
+                {active && (
+                    <span className="nc-wallpaper-tile__badge">
+                        <Check size={14} />
+                    </span>
+                )}
+            </span>
+            <span className="nc-wallpaper-tile__label">{label}</span>
+        </button>
+    );
+}
+
+/** Le nom d'un fichier du dossier, sans son extension. */
+function imageName(path: string): string {
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    const dot = name.lastIndexOf(".");
+    return dot > 0 ? name.slice(0, dot) : name;
 }
 
 function WallpaperPreview({
@@ -113,6 +186,38 @@ export default function ThemeWallpaperPicker({
     const [open, setOpen] = useState(false);
     const current = getWallpaper(value);
 
+    // Sur Android la galerie reste directe (fonds téléchargés, « Aucun ») ; le
+    // menu à deux tuiles est celui du bureau.
+    const desktop = currentWallpaperRuntime() !== "android";
+    const [view, setView] = useState<"home" | "builtin" | "folder">("home");
+    /** `undefined` : pas encore lu ; `null` : aucun dossier choisi. */
+    const [folder, setFolder] = useState<WallpaperFolder | null | undefined>(
+        undefined
+    );
+
+    // La liste n'est demandée qu'à l'ouverture, jamais au démarrage, et relue à
+    // chaque ouverture : le dossier appartient à l'utilisateur.
+    useEffect(() => {
+        if (!open || !desktop) return;
+        setView("home");
+        let alive = true;
+        void loadWallpaperFolder().then((result) => alive && setFolder(result));
+        return () => {
+            alive = false;
+        };
+    }, [open, desktop]);
+
+    useEffect(() => {
+        if (!open || !desktop || view !== "folder") return;
+        let alive = true;
+        void loadWallpaperFolder().then((result) => alive && setFolder(result));
+        return () => {
+            alive = false;
+        };
+    }, [open, desktop, view]);
+
+    const enabled = value !== "none";
+
     // Sur Android les pleines résolutions ne sont plus dans l'APK : elles vivent
     // dans le dossier de données, et n'y arrivent que quand on les choisit.
     const remote = needsDownloading();
@@ -131,7 +236,10 @@ export default function ThemeWallpaperPicker({
     // Only what this screen can actually show. A landscape photo cropped to a
     // phone is a strip of its middle; a portrait one on a desktop is two bars.
     const runtime = currentWallpaperRuntime();
-    const wallpapers = getWallpapersForRuntime(runtime);
+    // Sur le bureau « Aucun » est l'interrupteur, plus une tuile.
+    const wallpapers = getWallpapersForRuntime(runtime).filter(
+        (wallpaper) => !desktop || wallpaper.id !== "none"
+    );
 
     // The catalogue outgrew a flat list — a category strip narrows it back
     // down. Only categories actually represented for this runtime are
@@ -186,7 +294,7 @@ export default function ThemeWallpaperPicker({
             if (busy) return;
             if (!wallpaper.imageUrl || !missing(wallpaper)) {
                 onChange(wallpaper.id);
-                setOpen(false);
+                if (!desktop) setOpen(false);
                 return;
             }
 
@@ -196,7 +304,7 @@ export default function ThemeWallpaperPicker({
                 await ensureWallpaper(wallpaper.imageUrl);
                 setInstalled(installedFiles());
                 onChange(wallpaper.id);
-                setOpen(false);
+                if (!desktop) setOpen(false);
             } catch {
                 // Un nouvel appui relance : l'échec est presque toujours le
                 // réseau, et redemander est la seule chose à faire.
@@ -205,7 +313,7 @@ export default function ThemeWallpaperPicker({
                 setBusy(null);
             }
         },
-        [busy, missing, onChange]
+        [busy, missing, onChange, desktop]
     );
 
     /**
@@ -412,6 +520,179 @@ export default function ThemeWallpaperPicker({
         );
     });
 
+    const builtinName = t("Neo Calendar backgrounds");
+    const ownName = t("Use your own background");
+    const dialogTitle =
+        !desktop || view === "home"
+            ? t("Wallpapers")
+            : view === "builtin"
+            ? builtinName
+            : ownName;
+
+    const turnOn = () =>
+        onChange(restoreWallpaperId(loadAppearancePreferences()));
+    const ownActive = enabled && isFolderWallpaper(value);
+    const builtinActive = enabled && !isFolderWallpaper(value);
+    // Vignette de la tuile « Neo Calendar » : le fond intégré en vigueur, sinon
+    // une belle photo du catalogue.
+    const builtinShown =
+        builtinActive && current.imageUrl
+            ? current
+            : getWallpaper("panorama-valley");
+    const ownThumb = isFolderWallpaper(value)
+        ? thumbUrlOf(current.imageUrl ?? "")
+        : folder?.images[0]
+        ? folderThumbUrl(folder.images[0].path, folder.images[0].version)
+        : null;
+
+    const homeView = (
+        <div className="nc-wallpaper-home">
+            <div className="nc-wallpaper-home__card">
+                <SettingsToggleRow
+                    label={t("Show a background image")}
+                    checked={enabled}
+                    onChange={(next) => (next ? turnOn() : onChange("none"))}
+                />
+            </div>
+            <div
+                className={`nc-wallpaper-home__tiles${
+                    enabled ? "" : " nc-wallpaper-home__tiles--off"
+                }`}
+            >
+                <WallpaperTile
+                    label={builtinName}
+                    active={builtinActive}
+                    onClick={() => setView("builtin")}
+                >
+                    <ThumbImage
+                        src={thumbUrlOf(builtinShown.imageUrl ?? "")}
+                        className="nc-wallpaper-tile__img"
+                    />
+                </WallpaperTile>
+                <WallpaperTile
+                    label={ownName}
+                    active={ownActive}
+                    onClick={() => setView("folder")}
+                >
+                    {ownThumb ? (
+                        <ThumbImage
+                            src={ownThumb}
+                            className="nc-wallpaper-tile__img"
+                        />
+                    ) : (
+                        <span className="nc-wallpaper-tile__empty">
+                            <FolderOpen size={32} />
+                        </span>
+                    )}
+                </WallpaperTile>
+            </div>
+        </div>
+    );
+
+    const changeFolder = async () => {
+        const chosen = await chooseWallpaperFolder(
+            t("Choose a wallpaper folder")
+        );
+        if (!chosen) return;
+        // Même nom de fichier dans un autre dossier : on invalide le cache des
+        // originaux, puis on rappelle onChange pour relire l'image affichée.
+        bumpFolderEpoch();
+        setFolder(chosen);
+        onChange(value);
+    };
+
+    const folderView = (
+        <div className="nc-wallpaper-home">
+            {folder === undefined ? null : folder === null ? (
+                <div className="nc-wallpaper-grid">
+                    <button
+                        type="button"
+                        className="nc-wallpaper-pick"
+                        onClick={() => void changeFolder()}
+                    >
+                        <FolderOpen size={28} />
+                        <span>{t("Choose a folder")}</span>
+                    </button>
+                </div>
+            ) : (
+                <>
+                    <div className="nc-wallpaper-home__card nc-wallpaper-folder">
+                        <div className="nc-wallpaper-folder__info">
+                            <span
+                                className="nc-wallpaper-folder__path"
+                                title={folder.folder}
+                            >
+                                {folder.folder}
+                            </span>
+                            <span className="nc-wallpaper-folder__count">
+                                {folder.images.length === 1
+                                    ? t("1 image")
+                                    : `${folder.images.length} ${t(
+                                          "Folder images count"
+                                      )}`}
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            className="nc-wallpaper-folder__button"
+                            onClick={() => void changeFolder()}
+                        >
+                            {t("Change folder")}
+                        </button>
+                        <button
+                            type="button"
+                            className="nc-wallpaper-folder__button"
+                            onClick={() => void openWallpaperFolder()}
+                        >
+                            {t("Open folder")}
+                        </button>
+                    </div>
+                    {folder.images.length === 0 ? (
+                        <p className="nc-wallpaper-folder__empty">
+                            {t("No image in this folder")}
+                        </p>
+                    ) : (
+                        <div
+                            className="nc-wallpaper-grid"
+                            role="listbox"
+                            aria-label={ownName}
+                        >
+                            {folder.images.map((image) => {
+                                const id = folderWallpaperId(image.path);
+                                const selected = enabled && value === id;
+                                return (
+                                    <button
+                                        key={image.path}
+                                        type="button"
+                                        role="option"
+                                        aria-selected={selected}
+                                        aria-label={imageName(image.path)}
+                                        title={image.path}
+                                        className="nc-wallpaper-cell"
+                                        onClick={() => onChange(id)}
+                                    >
+                                        <ThumbImage
+                                            src={folderThumbUrl(
+                                                image.path,
+                                                image.version
+                                            )}
+                                            className="nc-wallpaper-cell__img"
+                                        />
+                                        {selected && (
+                                            <span className="nc-wallpaper-tile__badge">
+                                                <Check size={14} />
+                                            </span>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+                </>
+            )}
+        </div>
+    );
+
     return (
         <>
             {/* Une ligne de réglage comme les autres : la vignette du fond
@@ -441,7 +722,13 @@ export default function ThemeWallpaperPicker({
 
             {open && (
                 <SettingsDialog
-                    title={t("Wallpapers")}
+                    title={dialogTitle}
+                    showClose={desktop}
+                    onBack={
+                        desktop && view !== "home"
+                            ? () => setView("home")
+                            : undefined
+                    }
                     onClose={() => {
                         // Fermer pendant un téléchargement laisserait
                         // l'utilisateur sans rien à regarder alors que quelque
@@ -449,15 +736,19 @@ export default function ThemeWallpaperPicker({
                         if (!busy && !running) setOpen(false);
                     }}
                 >
-                    <div
-                        className="nc-wallpaper-options"
-                        role="listbox"
-                        aria-label={t("Wallpapers")}
-                    >
-                        {categoryFilterRow}
-                        {fetchAllRow}
-                        {options}
-                    </div>
+                    {desktop && view === "home" && homeView}
+                    {desktop && view === "folder" && folderView}
+                    {(!desktop || view === "builtin") && (
+                        <div
+                            className="nc-wallpaper-options"
+                            role="listbox"
+                            aria-label={t("Wallpapers")}
+                        >
+                            {categoryFilterRow}
+                            {fetchAllRow}
+                            {options}
+                        </div>
+                    )}
                 </SettingsDialog>
             )}
         </>

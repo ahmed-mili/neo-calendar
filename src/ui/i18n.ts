@@ -638,6 +638,17 @@ const FR: Record<string, string> = {
     Accent: "Accentuation",
     "No wallpaper": "Aucun fond d'écran",
     Wallpapers: "Fonds d'écran",
+    "Show a background image": "Afficher une image de fond",
+    "Neo Calendar backgrounds": "Arrière-plans de Neo Calendar",
+    "Use your own background": "Utiliser votre propre arrière-plan",
+    "Choose a wallpaper folder": "Choisir un dossier de fonds d'écran",
+    "Choose a folder": "Choisir un dossier",
+    "Folder images count": "images",
+    "1 image": "1 image",
+    "No image in this folder":
+        "Aucune image dans ce dossier, ou dossier introuvable.",
+    "Images are read in place, subfolders included":
+        "Les images sont lues sur place, sous-dossiers compris.",
     Themes: "Thèmes",
     "System mode": "Mode système",
     "Light mode": "Mode clair",
