@@ -1,4 +1,5 @@
 mod sync;
+mod wallpaper_folder;
 #[cfg(windows)]
 mod window_commands;
 
@@ -1812,6 +1813,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
+        .register_asynchronous_uri_scheme_protocol(wallpaper_folder::SCHEME, wallpaper_folder::serve)
         .setup(|app| {
             #[cfg(desktop)]
             {
@@ -1935,6 +1937,9 @@ pub fn run() {
             copy_desktop_attachment,
             write_desktop_attachment,
             read_desktop_attachment,
+            wallpaper_folder::wallpaper_folder,
+            wallpaper_folder::choose_wallpaper_folder,
+            wallpaper_folder::open_wallpaper_folder,
             install_pending_update,
             check_desktop_updates,
             fetch_desktop_ics,

@@ -31,7 +31,7 @@
 **Files:** Create `apps/windows/src-tauri/src/wallpaper_folder.rs` ; Modify `lib.rs`, `Cargo.toml`.
 
 **Produces:**
-- `invoke("wallpaper_folder")` et `invoke("choose_wallpaper_folder")` rendent `WallpaperFolder | null`, où `WallpaperFolder = { folder: string; images: { path: string; version: string }[] }`. `path` est relatif, séparé par `/`. `null` : aucun dossier choisi (ou choix annulé). Dossier introuvable : `images` vide.
+- `invoke("wallpaper_folder")` et `invoke("choose_wallpaper_folder", { title })` (titre du sélecteur) rendent `WallpaperFolder | null`, où `WallpaperFolder = { folder: string; images: { path: string; version: string }[] }`. `path` est relatif, séparé par `/`. `null` : aucun dossier choisi (ou choix annulé). Dossier introuvable : `images` vide.
 - `invoke("open_wallpaper_folder")` l'ouvre dans l'Explorateur.
 - `http://neo-wallpaper.localhost/<encodeURIComponent(path)>` : l'original ; avec `?thumb` : vignette JPEG de 480 px de large au plus.
 
