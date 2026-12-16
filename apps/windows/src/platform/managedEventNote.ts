@@ -148,6 +148,27 @@ export function managedMetadataFromMarkdown(
     };
 }
 
+/**
+ * The feed occurrence a personal note stands in for, or `null`.
+ *
+ * A managed note is rewritten from its feed on every cycle, so a correction
+ * made by hand never survives in it. A corrected note therefore drops the
+ * managed markers and carries `neoIcsReplaces: "<feed id>::<signature>"`
+ * instead: the signature names the published slot, since feeds may reissue
+ * UIDs at every download.
+ */
+export function replacedOccurrenceSignature(
+    contents: string,
+    feedId: string
+): string | null {
+    const raw = parseFrontmatter(contents);
+    if (!raw || managedMetadataFromMarkdown(contents)) return null;
+    const value = raw.neoIcsReplaces;
+    const prefix = `${feedId}::`;
+    if (!nonEmptyString(value) || !value.startsWith(prefix)) return null;
+    return value.slice(prefix.length) || null;
+}
+
 /** Whether a note is a managed ICS note owned by the given feed. */
 export function isManagedBy(contents: string, feedId: string): boolean {
     const metadata = managedMetadataFromMarkdown(contents);

@@ -6,6 +6,7 @@ import com.ahmed.neocalendar.core.notes.calendarIdFromPath
 import com.ahmed.neocalendar.core.notes.filenameForEvent
 import com.ahmed.neocalendar.core.notes.jsTrim
 import com.ahmed.neocalendar.core.notes.managedMetadataFromMarkdown
+import com.ahmed.neocalendar.core.notes.replacedOccurrenceSignature
 import com.ahmed.neocalendar.core.notes.serializeEventMarkdown
 import com.ahmed.neocalendar.core.notes.serializeManagedEventMarkdown
 import com.ahmed.neocalendar.core.notes.validateEvent
@@ -253,7 +254,10 @@ fun planIcsNoteSync(
 
     val owned = LinkedHashMap<String, StoredEvent>()
     val ownedBySignature = LinkedHashMap<String, StoredEvent>()
+    // Les séances qu'une note personnelle remplace : le lien ne doit pas les ramener.
+    val replacedSignatures = HashSet<String>()
     for (record in existingRecords) {
+        replacedOccurrenceSignature(record.contents, feed.id)?.let { replacedSignatures.add(it) }
         val metadata = managedMetadataFromMarkdown(record.contents) ?: continue
         if (metadata.getValue("neoIcsFeedId").jsonPrimitive.content != feed.id) continue
         val uid = metadata.getValue("neoIcsUid").jsonPrimitive.content
@@ -280,7 +284,16 @@ fun planIcsNoteSync(
     }
 
     val writes = ArrayList<IcalNoteWrite>()
+    val deletes = ArrayList<StoredEvent>()
     for (occurrence in events) {
+        if (occurrenceSignature(occurrence.event)?.let { it in replacedSignatures } == true) {
+            // Une copie officielle à côté de la note corrigée est un doublon, laissé par un appareil
+            // qui ne connaît pas encore le marqueur. Les semaines passées restent intouchables.
+            val duplicate = claim(occurrence)
+            val duplicateEvent = duplicate?.event
+            if (duplicate != null && duplicateEvent is NeoEvent.Single && duplicateEvent.date >= monday) deletes.add(duplicate)
+            continue
+        }
         val previous = claim(occurrence)
         val event = occurrence.event.withId("neo-calendar:ics::${feed.id}::${occurrence.key}")
         val contents = serializeManagedEventMarkdown(
@@ -301,7 +314,6 @@ fun planIcsNoteSync(
         )
     }
 
-    val deletes = ArrayList<StoredEvent>()
     val missingCounts = LinkedHashMap<String, Long>()
     for ((key, record) in owned) {
         if (key in present) continue

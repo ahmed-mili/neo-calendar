@@ -45,6 +45,19 @@ fun managedMetadataFromMarkdown(contents: String): JsonObject? {
     )
 }
 
+/**
+ * Port de replacedOccurrenceSignature : la séance du lien qu'une note personnelle remplace
+ * (`neoIcsReplaces: "<id du lien>::<signature>"`), ou null. Une note gérée n'en remplace jamais.
+ */
+fun replacedOccurrenceSignature(contents: String, feedId: String): String? {
+    val raw = parseFrontmatter(contents) ?: return null
+    if (managedMetadataFromMarkdown(contents) != null) return null
+    val value = raw["neoIcsReplaces"].nonEmptyString() ?: return null
+    val prefix = "$feedId::"
+    if (!value.startsWith(prefix)) return null
+    return value.removePrefix(prefix).ifEmpty { null }
+}
+
 /** `MANAGED_KEYS` de managedEventNote.ts : les clés que ce module possède, pour les deux gestionnaires. */
 private val MANAGED_KEYS = setOf(
     "neoManagedBy", "neoManagedVersion", "neoIcsFeedId", "neoIcsUid", "neoIcsRecurrenceId", "neoIcsStatus",

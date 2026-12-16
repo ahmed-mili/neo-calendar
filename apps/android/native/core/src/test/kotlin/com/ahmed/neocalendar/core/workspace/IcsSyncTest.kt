@@ -60,6 +60,32 @@ class IcsSyncTest {
         assertTrue(tree.log.toString(), tree.log.isEmpty())
     }
 
+    @Test fun aSlotCorrectedByHandIsNeitherRewrittenNorBroughtBack() {
+        val tree = MemoryTree().dir("Etudes")
+        val first = applyIcsDownload(tree, LINK, COURSES, NEVER, NOW)
+        val link = LINK.copy(directory = first.provisionedDirectory)
+        val path = linkNotes(tree).first { "Cours A" in it }
+        val official = tree.files.getValue(path)
+        val slot = Regex("(startTime|endTime): \"([^\"]+)\"").findAll(official).associate { it.groupValues[1] to it.groupValues[2] }
+        val corrected = PERSONAL.replace(
+            "endDate: null\n",
+            "endDate: null\nneoIcsReplaces: \"feed-1::Cours A::2026-10-05::${slot["startTime"]}-${slot["endTime"]}\"\n",
+        )
+        tree.files[path] = corrected
+        // La copie officielle qu'un appareil pas encore à jour aurait remise à côté.
+        tree.files[path.removeSuffix(".md") + " (1).md"] = official
+        var state = first.state
+        for (uid in listOf("n1", "n2", "n3")) {
+            val reissued = ics(
+                vevent(uid, "20261005T060000Z", "20261005T073000Z", "Cours A"),
+                vevent("u2", "20261006T060000Z", "20261006T073000Z", "Cours B"),
+            )
+            state = applyIcsDownload(tree, link, reissued, state, NOW).state
+            assertEquals(2, linkNotes(tree).size)
+            assertEquals(corrected, tree.files[path])
+        }
+    }
+
     @Test fun aChangedOccurrenceRewritesItsOwnNote() {
         val tree = MemoryTree().dir("Etudes")
         val first = applyIcsDownload(tree, LINK, COURSES, NEVER, NOW)

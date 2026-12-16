@@ -18,6 +18,7 @@ import {
 import type { IcsFeedSubscription } from "./icsFeedPreferences";
 import {
     managedMetadataFromMarkdown,
+    replacedOccurrenceSignature,
     serializeManagedEventMarkdown,
     type ManagedEventMetadata,
 } from "./managedEventNote";
@@ -303,7 +304,11 @@ export function planIcsNoteSync(args: {
     // content signature too.
     const owned = new Map<string, DesktopStoredEvent>();
     const ownedBySignature = new Map<string, DesktopStoredEvent>();
+    // Slots a personal note stands in for: the feed must not bring them back.
+    const replacedSignatures = new Set<string>();
     for (const record of existingRecords) {
+        const replaced = replacedOccurrenceSignature(record.contents, feed.id);
+        if (replaced) replacedSignatures.add(replaced);
         const metadata = managedMetadataFromMarkdown(record.contents);
         if (
             !metadata ||
@@ -352,7 +357,22 @@ export function planIcsNoteSync(args: {
     };
 
     const writes: IcalNoteWrite[] = [];
+    const deletes: DesktopStoredEvent[] = [];
     for (const occurrence of snapshot.events) {
+        const signature = occurrenceSignature(occurrence.event);
+        if (signature !== null && replacedSignatures.has(signature)) {
+            // An official copy next to the corrected note is a duplicate, left
+            // by a device that does not know the marker yet. The archive stays
+            // untouchable here too.
+            const duplicate = claim(occurrence);
+            if (
+                duplicate?.event.type === "single" &&
+                duplicate.event.date >= monday
+            ) {
+                deletes.push(duplicate);
+            }
+            continue;
+        }
         const metadata: ManagedEventMetadata = {
             neoManagedBy: "neo-calendar:ics",
             neoManagedVersion: 1,
@@ -395,7 +415,6 @@ export function planIcsNoteSync(args: {
         });
     }
 
-    const deletes: DesktopStoredEvent[] = [];
     const missingCounts: Record<string, number> = {};
     for (const [key, record] of owned) {
         if (present.has(key)) continue; // reappeared: counter resets to zero.

@@ -7,6 +7,7 @@ import { parseEvent } from "../../../../src/types/schema";
 import {
     calendarIdFromPath,
     parseFrontmatter,
+    serializeEventMarkdown,
     type DesktopStoredEvent,
 } from "./desktopEventFormat";
 import {
@@ -852,5 +853,96 @@ describe("planIcsNoteSync — one note, one identity", () => {
         );
         expect(morning).toBeDefined();
         expect(morning?.fileName).not.toBe(existing.fileName);
+    });
+});
+
+describe("planIcsNoteSync — a slot corrected by hand", () => {
+    const feed: IcsFeedSubscription = {
+        id: "feed-1",
+        calendarPath: "School",
+        directory: "School/Planning",
+        name: "Planning",
+        url: "https://example.test/planning.ics",
+        active: true,
+    };
+    const now = new Date(2026, 11, 16, 9, 0, 0);
+    const slot = (uid: string, endTime = "13:00"): IcsOccurrence => ({
+        key: uid,
+        uid,
+        recurrenceId: null,
+        event: parseEvent({
+            title: "Law",
+            type: "single",
+            date: "2026-12-17",
+            endDate: null,
+            allDay: false,
+            startTime: "08:00",
+            endTime,
+        }) as IcsOccurrence["event"],
+    });
+    const plan = (
+        occurrence: IcsOccurrence,
+        existingRecords: DesktopStoredEvent[],
+        previousState: IcsSyncState = { knownEventCount: 1, missingCounts: {} }
+    ) =>
+        planIcsNoteSync({
+            feed,
+            snapshot: {
+                events: [occurrence],
+                cancelledKeys: new Set<string>(),
+                latestOccurrenceDate: "2027-01-15",
+            },
+            existingRecords,
+            previousState,
+            now,
+        });
+    const corrected = (feedId = "feed-1"): DesktopStoredEvent => {
+        const event = parseEvent({
+            title: "Law at the courthouse",
+            type: "single",
+            date: "2026-12-17",
+            endDate: null,
+            allDay: false,
+            startTime: "08:45",
+            endTime: "13:00",
+        }) as NeoEvent;
+        return {
+            id: "School/Planning/2026-12-17 Law.md",
+            calendarId: "local::School",
+            calendarPath: "School/Planning",
+            relativePath: "School/Planning/2026-12-17 Law.md",
+            fileName: "2026-12-17 Law.md",
+            contents: serializeEventMarkdown(event).replace(
+                "\n---\n",
+                `\nneoIcsReplaces: "${feedId}::Law::2026-12-17::08:00-13:00"\n---\n`
+            ),
+            event,
+        } as DesktopStoredEvent;
+    };
+
+    it("neither rewrites the note nor brings the slot back, whatever the UID", () => {
+        for (const uid of ["u1", "u2", "u3"]) {
+            const result = plan(slot(uid), [corrected()]);
+            expect(result.writes).toEqual([]);
+            expect(result.deletes).toEqual([]);
+        }
+    });
+
+    it("removes the official copy another device left beside it", () => {
+        const [write] = plan(slot("u1"), []).writes;
+        const copy = {
+            ...write,
+            id: write.event.id as string,
+            relativePath: "School/Planning/2026-12-17 Law (1).md",
+            fileName: "2026-12-17 Law (1).md",
+        } as unknown as DesktopStoredEvent;
+        const result = plan(slot("u2"), [corrected(), copy]);
+        expect(result.writes).toEqual([]);
+        expect(result.deletes).toEqual([copy]);
+    });
+
+    it("brings the slot in when the feed moves it or the marker is another feed's", () => {
+        expect(plan(slot("u1", "12:00"), [corrected()]).writes).toHaveLength(1);
+        expect(plan(slot("u1"), [corrected("feed-2")]).writes).toHaveLength(1);
     });
 });
