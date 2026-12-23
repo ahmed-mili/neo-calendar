@@ -15,6 +15,7 @@ import {
     MoreHorizontalIcon,
     PencilIcon,
     ListXIcon,
+    Trash2Icon,
     ChevronDownIcon,
     FolderIcon,
     LinkIcon,
@@ -261,10 +262,13 @@ export default function CalendarSidebar(props: CalendarSidebarProps) {
             icon: soloCalendarId === source.id ? <EyeIcon /> : <EyeOffIcon />,
             onClick: () => onShowOnly(source.id),
         });
+        // A local calendar goes with its folder; a link or a holiday calendar
+        // only leaves the list, nothing of it is deleted.
+        const deletesFolder = source.type === "local";
         items.push({
             key: "remove",
-            label: t("Remove from list"),
-            icon: <ListXIcon />,
+            label: deletesFolder ? t("Delete") : t("Remove from list"),
+            icon: deletesFolder ? <Trash2Icon /> : <ListXIcon />,
             danger: true,
             onClick: () => onDeleteCalendar(source.id),
         });

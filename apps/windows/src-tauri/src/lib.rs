@@ -24,7 +24,13 @@ use windows_sys::Win32::{
         Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE},
         Ole::CF_UNICODETEXT,
     },
-    UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL},
+    UI::{
+        Shell::{
+            SHFileOperationW, ShellExecuteW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI,
+            FOF_SILENT, FOF_WANTNUKEWARNING, FO_DELETE, SHFILEOPSTRUCTW,
+        },
+        WindowsAndMessaging::SW_SHOWNORMAL,
+    },
 };
 
 const PREFERENCES_FILE_NAME: &str = ".neo-calendar.json";
@@ -581,30 +587,68 @@ fn rename_desktop_calendar_folder(
 #[tauri::command(rename_all = "camelCase", async)]
 fn delete_desktop_calendar_folder(app: tauri::AppHandle, data_folder: String, relative_path: String) -> Result<(), String> {
     let _scan = ScanAfterWrite(app);
-    if relative_path.trim().is_empty() {
-        return Err("The data folder itself cannot be removed as a calendar.".to_string());
-    }
-
     let root = root_path(&data_folder)?;
-    let path = safe_join(&root, &relative_path)?;
-    if path.parent() != Some(root.as_path()) {
-        return Err("Only direct calendar subfolders can be removed.".to_string());
-    }
+    let path = removable_calendar_folder(&root, &relative_path)?;
     if !path.exists() {
         return Ok(());
     }
+    move_to_recycle_bin(&path)
+}
 
-    let mut entries = fs::read_dir(&path)
-        .map_err(|error| format!("Unable to inspect '{}': {error}", path.display()))?;
-    if entries.next().is_some() {
-        return Err(
-            "This calendar folder is not empty. Move or delete its files before removing it."
-                .to_string(),
-        );
+/// The folder a calendar may be removed with, notes included: a direct,
+/// visible subfolder of the data folder and nothing else. Names starting with
+/// a dot are the app's preferences and Syncthing's own folders.
+fn removable_calendar_folder(root: &Path, relative_path: &str) -> Result<PathBuf, String> {
+    if relative_path.trim().is_empty() {
+        return Err("The data folder itself cannot be removed as a calendar.".to_string());
     }
+    let path = safe_join(root, relative_path)?;
+    let hidden = path
+        .file_name()
+        .is_none_or(|name| name.to_string_lossy().starts_with('.'));
+    if path.parent() != Some(root) || hidden {
+        return Err("Only direct calendar subfolders can be removed.".to_string());
+    }
+    if path.exists() && !path.is_dir() {
+        return Err(format!("'{}' is not a calendar folder.", path.display()));
+    }
+    Ok(path)
+}
 
-    fs::remove_dir(&path)
-        .map_err(|error| format!("Unable to remove '{}': {error}", path.display()))
+/// Sends a folder to the Recycle Bin, never past it: where there is no bin (a
+/// network drive), Windows asks before deleting for good.
+#[cfg(target_os = "windows")]
+fn move_to_recycle_bin(path: &Path) -> Result<(), String> {
+    use std::os::windows::ffi::OsStrExt;
+
+    let absolute = std::path::absolute(path)
+        .map_err(|error| format!("Unable to resolve '{}': {error}", path.display()))?;
+    // A list of paths, each ended by a null, the list itself ended by another.
+    let from: Vec<u16> = absolute.as_os_str().encode_wide().chain([0, 0]).collect();
+    let mut operation = SHFILEOPSTRUCTW {
+        wFunc: FO_DELETE,
+        pFrom: from.as_ptr(),
+        fFlags: (FOF_ALLOWUNDO
+            | FOF_NOCONFIRMATION
+            | FOF_NOERRORUI
+            | FOF_SILENT
+            | FOF_WANTNUKEWARNING) as u16,
+        ..Default::default()
+    };
+    // SAFETY: `from` is doubly null-terminated and outlives the call.
+    let code = unsafe { SHFileOperationW(&mut operation) };
+    if code != 0 || operation.fAnyOperationsAborted != 0 || path.exists() {
+        return Err(format!(
+            "Unable to move '{}' to the Recycle Bin (code {code}).",
+            path.display()
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "windows"))]
+fn move_to_recycle_bin(_path: &Path) -> Result<(), String> {
+    Err("Removing a calendar is only supported by this Windows build.".to_string())
 }
 
 #[tauri::command(rename_all = "camelCase")]
@@ -2315,6 +2359,25 @@ mod tests {
         assert!(!startup_opens_window_in(r#"{"preferences":{"trayHintSeen":true}}"#));
         assert!(!startup_opens_window_in(r#"{"startupOpensWindow":true}"#));
         assert!(!startup_opens_window_in("pas du json"));
+    }
+
+    /// Removing a calendar takes its notes along, so the path must be one
+    /// calendar and nothing wider.
+    #[test]
+    fn only_a_direct_visible_subfolder_can_be_removed_as_a_calendar() {
+        let root = tempfile::tempdir().unwrap();
+        let root = root.path();
+        fs::create_dir_all(root.join("One Piece")).unwrap();
+        fs::create_dir_all(root.join(".neo-calendar")).unwrap();
+        fs::write(root.join("note.md"), "").unwrap();
+
+        assert_eq!(
+            removable_calendar_folder(root, "One Piece"),
+            Ok(root.join("One Piece"))
+        );
+        for refused in ["", " ", ".", "..", "../x", "One Piece/x", ".neo-calendar", "note.md"] {
+            assert!(removable_calendar_folder(root, refused).is_err(), "{refused:?}");
+        }
     }
 
     fn screen(x: i32, y: i32, width: u32, height: u32) -> Screen {

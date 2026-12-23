@@ -382,11 +382,15 @@ export default function TimeGrid(props: TimeGridProps) {
         [events]
     );
 
-    const allDayLanes = useAllDayLanes(allDayEvents, extendedDates);
+    const allDayLanes = useAllDayLanes(
+        allDayEvents,
+        extendedDates,
+        draftSlot?.allDay ? draftSlot.start : null
+    );
 
     // The row a pending all-day draft stands on: under everything its day
-    // already holds, which is where the event itself will land once it is
-    // named (see useAllDayLanes). The band therefore grows the moment the slot
+    // already holds, which is where the event itself stays until its panel is
+    // closed (see rankAllDayEvents). The band therefore grows the moment the slot
     // is drawn, rather than jumping a row later when the event appears.
     const allDayDraftLane = useMemo(() => {
         if (!draftSlot || !draftSlot.allDay) return null;

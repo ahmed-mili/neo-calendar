@@ -119,11 +119,18 @@ describe("room for the update control", () => {
 });
 
 describe("calendar removal wording", () => {
-    it("removes the calendar from the list without presenting a file delete action", () => {
-        expect(component).toContain('label: t("Remove from list")');
-        expect(component).toContain("icon: <ListXIcon />");
-        expect(component).not.toContain('label: t("Delete")');
-        expect(component).not.toContain('label: "Delete"');
+    // Removing a local calendar sends its folder to the Recycle Bin; a link or
+    // a holiday calendar has no folder to lose.
+    it("says Delete, with a trash can, only where a folder is deleted", () => {
+        expect(component).toContain(
+            'const deletesFolder = source.type === "local";'
+        );
+        expect(component).toContain(
+            'deletesFolder ? t("Delete") : t("Remove from list")'
+        );
+        expect(component).toContain(
+            "deletesFolder ? <Trash2Icon /> : <ListXIcon />"
+        );
     });
 });
 

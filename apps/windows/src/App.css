@@ -2906,6 +2906,8 @@ button.nc-settings__theme-card:focus-visible {
 }
 
 .nc-confirm-dialog .nc-confirm-dialog__error {
+    /* A Windows path has no space to break on. */
+    overflow-wrap: anywhere;
     color: var(--text-error);
     font-size: 12px;
 }

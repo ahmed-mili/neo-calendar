@@ -705,7 +705,12 @@ const FR: Record<string, string> = {
     Colour: "Couleur",
     "Add the calendar": "Ajouter le calendrier",
     "Adding…": "Ajout…",
-    "Remove the empty calendar folder": "Retirer le dossier de calendrier vide",
+    "“{name}” contains no events. Its folder will go to the Recycle Bin.":
+        "« {name} » ne contient aucun événement. Son dossier ira à la Corbeille.",
+    "“{name}” contains 1 event. Its whole folder will go to the Recycle Bin, and the event will also disappear from your synced devices.":
+        "« {name} » contient 1 événement. Tout son dossier ira à la Corbeille, et l’événement disparaîtra aussi de vos appareils synchronisés.",
+    "“{name}” contains {count} events. Its whole folder will go to the Recycle Bin, and the events will also disappear from your synced devices.":
+        "« {name} » contient {count} événements. Tout son dossier ira à la Corbeille, et les événements disparaîtront aussi de vos appareils synchronisés.",
     "Remove the read-only calendar": "Retirer le calendrier en lecture seule",
     "Neo Calendar encountered an interface error.":
         "Neo Calendar a rencontré une erreur d’interface.",

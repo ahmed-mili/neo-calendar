@@ -1,7 +1,9 @@
 import {
     allDayBandRows,
+    createAllDayOrderMemory,
     hiddenBarCountByDay,
     packAllDayLanes,
+    rankAllDayEvents,
     visibleLaneCount,
 } from "./useAllDayLanes";
 import { DisplayEvent } from "../types";
@@ -118,6 +120,129 @@ describe("packAllDayLanes", () => {
         expect(packAllDayLanes([allDay("x", 0)], [], () => 0).laneCount).toBe(
             0
         );
+    });
+});
+
+describe("rankAllDayEvents", () => {
+    const titled = (
+        id: string,
+        title: string,
+        startIdx = 1,
+        extra: Partial<DisplayEvent> = {}
+    ): DisplayEvent => ({ ...allDay(id, startIdx), title, ...extra });
+
+    /** Titles as the band stacks them on one day, top to bottom. */
+    function stacked(
+        events: DisplayEvent[],
+        memory = createAllDayOrderMemory(),
+        draftDay: Date | null = null,
+        dayIdx = 1
+    ): string[] {
+        const rank = rankAllDayEvents(events, memory, draftDay);
+        return packAllDayLanes(events, dates, rank)
+            .bars.filter(
+                (bar) =>
+                    bar.startIdx <= dayIdx && dayIdx < bar.startIdx + bar.span
+            )
+            .sort((a, b) => a.lane - b.lane)
+            .map((bar) => bar.event.title);
+    }
+
+    // Ids are drawn at random on every read of the folder: they say nothing.
+    it("stacks a day by title, whatever the ids say", () => {
+        expect(
+            stacked([
+                titled("a", "C - Page de quêtes 4 & 5"),
+                titled("b", "C - Page de quêtes 6, 7 & 8"),
+                titled("c", "C - Page de quêtes 1, 2 & 3"),
+            ])
+        ).toEqual([
+            "C - Page de quêtes 1, 2 & 3",
+            "C - Page de quêtes 4 & 5",
+            "C - Page de quêtes 6, 7 & 8",
+        ]);
+        expect(
+            stacked([
+                titled("a", "P - Page de quêtes 13"),
+                titled("b", "C - Page de quêtes 1"),
+            ])
+        ).toEqual(["C - Page de quêtes 1", "P - Page de quêtes 13"]);
+    });
+
+    it("compares numbers as numbers", () => {
+        expect(
+            stacked([
+                titled("a", "11 & 12"),
+                titled("b", "13"),
+                titled("c", "9 & 10"),
+            ])
+        ).toEqual(["9 & 10", "11 & 12", "13"]);
+    });
+
+    it("sorts an event that turns up later among the others", () => {
+        const memory = createAllDayOrderMemory();
+        const before = [titled("a", "Alpha"), titled("c", "Charlie")];
+        stacked(before, memory);
+        expect(stacked([...before, titled("b", "Bravo")], memory)).toEqual([
+            "Alpha",
+            "Bravo",
+            "Charlie",
+        ]);
+    });
+
+    it("does not move a bar for being clicked", () => {
+        const memory = createAllDayOrderMemory();
+        const a = titled("a", "Alpha");
+        const b = titled("b", "Bravo");
+        stacked([a, b], memory);
+        expect(stacked([{ ...b, selected: true }, a], memory)).toEqual([
+            "Alpha",
+            "Bravo",
+        ]);
+    });
+
+    it("holds a bar still while its title is typed, then sorts it", () => {
+        const memory = createAllDayOrderMemory();
+        const a = titled("a", "Alpha");
+        const b = titled("b", "Bravo");
+        stacked([a, b], memory);
+        const renamed = { ...a, title: "Zulu" };
+        expect(stacked([{ ...renamed, selected: true }, b], memory)).toEqual([
+            "Zulu",
+            "Bravo",
+        ]);
+        expect(stacked([renamed, b], memory)).toEqual(["Bravo", "Zulu"]);
+    });
+
+    // The draft stands under the day; the event it becomes has to stay there
+    // for as long as it is being named.
+    it("keeps a new event under the day until its panel closes", () => {
+        const memory = createAllDayOrderMemory();
+        const others = [titled("m", "Mike"), titled("n", "November")];
+        stacked(others, memory);
+        const fresh = titled("x", "A");
+        expect(stacked([...others, fresh], memory, dates[1])).toEqual([
+            "Mike",
+            "November",
+            "A",
+        ]);
+        const typing = { ...fresh, title: "Alp", selected: true };
+        expect(stacked([...others, typing], memory)).toEqual([
+            "Mike",
+            "November",
+            "Alp",
+        ]);
+        expect(
+            stacked([...others, { ...fresh, title: "Alpha" }], memory)
+        ).toEqual(["Alpha", "Mike", "November"]);
+    });
+
+    it("keeps a bar already under way above the ones starting that day", () => {
+        const long = { ...allDay("z", 0, 3), title: "Zulu" };
+        expect(stacked([titled("a", "Alpha"), long])).toEqual([
+            "Zulu",
+            "Alpha",
+        ]);
     });
 });
 

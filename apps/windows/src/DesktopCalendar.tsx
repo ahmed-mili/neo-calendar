@@ -6,6 +6,7 @@ import React, {
     useState,
 } from "react";
 import ReactDOM from "react-dom";
+import { calendarDeletionMessage } from "../../../src/ui/calendar/calendarDeletionMessage";
 import CalendarLayout from "../../../src/ui/calendar/CalendarLayout";
 import { inlineLinkMarkdown } from "../../../src/ui/calendar/descriptionInlineLinks";
 import CommandPalette from "../../../src/ui/calendar/CommandPalette";
@@ -2948,8 +2949,11 @@ export default function DesktopCalendar({
             setCommittingDraft(true);
             try {
                 const id = await addEvent(targetCalendar, normalized);
-                setDraftSlot(null);
+                // In this order: React 17 renders between the two, and an event
+                // that is neither a draft nor selected is sorted by title in
+                // the all-day band, so its bar would jump while being named.
                 setPanelEventId(id);
+                setDraftSlot(null);
                 requestAnimationFrame(() => setPanelAnchor(anchorForEvent(id)));
             } finally {
                 setCommittingDraft(false);
@@ -3271,6 +3275,21 @@ export default function DesktopCalendar({
                     dataFolder,
                     calendar.relativePath
                 );
+                // The ICS links that wrote into this folder go with it, or
+                // every sync would fail on a folder that is no longer there.
+                if (
+                    icsFeedsRef.current.some(
+                        (feed) => feed.calendarPath === calendar.relativePath
+                    )
+                ) {
+                    await persistPreferences((stored) => ({
+                        ...stored,
+                        icsFeeds: stored.icsFeeds.filter(
+                            (feed) =>
+                                feed.calendarPath !== calendar.relativePath
+                        ),
+                    }));
+                }
             } else {
                 await persistPreferences((stored) => {
                     const source = stored.externalCalendars.find(
@@ -4999,10 +5018,14 @@ export default function DesktopCalendar({
                 message={
                     calendarToDelete
                         ? calendarById.get(calendarToDelete)?.editable
-                            ? `${t("Remove the empty calendar folder")} “${
+                            ? calendarDeletionMessage(
                                   calendarById.get(calendarToDelete)?.name ??
-                                  t("Calendar")
-                              }”?`
+                                      t("Calendar"),
+                                  storedEvents.filter(
+                                      (record) =>
+                                          record.calendarId === calendarToDelete
+                                  ).length
+                              )
                             : `${t("Remove the read-only calendar")} “${
                                   calendarById.get(calendarToDelete)?.name ??
                                   t("Calendar")

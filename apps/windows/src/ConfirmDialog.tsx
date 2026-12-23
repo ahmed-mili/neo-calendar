@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, X } from "lucide-react";
 import { t } from "../../../src/ui/i18n";
@@ -25,16 +25,21 @@ export default function ConfirmDialog({
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    // Read through a ref: callers pass a new onClose on every render, and with
+    // it as a dependency any re-render of the parent wiped the error below.
+    const onCloseRef = useRef(onClose);
+    onCloseRef.current = onClose;
+
     useEffect(() => {
         if (!open) return;
         setSubmitting(false);
         setError(null);
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") onClose();
+            if (event.key === "Escape") onCloseRef.current();
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [onClose, open]);
+    }, [open]);
 
     if (!open) return null;
 
@@ -88,7 +93,7 @@ export default function ConfirmDialog({
                         onClick={onClose}
                         disabled={submitting}
                     >
-                        Cancel
+                        {t("Cancel")}
                     </button>
                     <button
                         type="button"
