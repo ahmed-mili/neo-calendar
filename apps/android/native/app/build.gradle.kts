@@ -69,7 +69,7 @@ dependencies {
  implementation("androidx.core:core:1.15.0")
  implementation(project(":core"))
  // BOM 2026.09.00 : ui/foundation 1.12.1, material3 1.4.0 (aar-metadata verifies, cf. rapport).
- implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+ implementation(platform("androidx.compose:compose-bom:2026.12.00"))
  implementation("androidx.compose.material3:material3")
  implementation("androidx.compose.foundation:foundation")
  implementation("androidx.compose.ui:ui")
