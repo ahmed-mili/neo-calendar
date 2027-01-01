@@ -24,7 +24,7 @@
     },
     "license": "MIT",
     "devDependencies": {
-        "@types/co": "^4.6.3",
+        "@types/co": "^4.6.6",
         "@types/color": "^3.0.3",
         "@types/dav": "^1.7.4",
         "@types/jest": "^30.0.0",
