@@ -1,0 +1,15 @@
+{
+  "name": "Citymapper natif avec nom",
+  "fn": "location.mapsUrl",
+  "input": {
+    "destination": {
+      "kind": "point",
+      "value": "46.12,3.46",
+      "label": "Ecole Bat. C"
+    },
+    "app": "citymapper",
+    "travelMode": "auto",
+    "native": true
+  },
+  "expected": "citymapper://directions?endcoord=46.12%2C3.46&endname=Ecole%20Bat.%20C"
+}

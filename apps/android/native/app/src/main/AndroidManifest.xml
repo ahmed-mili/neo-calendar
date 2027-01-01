@@ -1,0 +1,157 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Pour savoir qu'il n'y a pas de reseau AVANT d'attendre un delai. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- A calendar is one of the few kinds of app allowed to ask for exact
+         alarms outright: a reminder that drifts by twenty minutes is not a
+         reminder. Granted at install, unlike SCHEDULE_EXACT_ALARM. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Le moteur de synchronisation tourne dans un service au premier plan de type specialUse (comme Syncthing-Fork). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Desinstaller l'ANCIENNE app (com.ahmed.neocalendar) : ACTION_DELETE sur un autre paquet l'exige (doc Android : REQUEST_DELETE_PACKAGES). -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Le dossier de notes est visible dans le gestionnaire de fichiers (/storage/emulated/0/Neo Calendar), lu et ecrit en fichiers
+         directs, et le moteur Syncthing integre y a acces : « Acces a tous les fichiers » (comme Syncthing-Fork). Avant Android 11, la permission d'ecriture. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+
+    <!-- Depuis Android 11, une application ne voit du telephone que ce qu'elle
+         a declare chercher. Sans ces quatre lignes, le menu du lieu croirait
+         qu'aucune carte n'est installee et n'offrirait jamais que Maps. On
+         nomme les paquets un par un plutot que de demander la liste entiere :
+         c'est ce dont on a besoin, et rien de plus. -->
+    <queries>
+        <!-- L'ancienne app (com.ahmed.neocalendar) : encore installee ou non, pour le bandeau « Desinstaller ». -->
+        <package android:name="com.ahmed.neocalendar" />
+        <package android:name="com.google.android.apps.maps" />
+        <package android:name="com.citymapper.app.release" />
+        <package android:name="com.tranzmate" />
+        <package android:name="com.waze" />
+        <!-- Et toutes celles qui savent ouvrir un point, sans avoir a les
+             nommer : c'est ainsi que Bonjour RATP entre au menu sans qu'on
+             connaisse son adresse d'itineraire. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <!-- Le scanner de QR code natif de Xiaomi / HyperOS (com.xiaomi.scanner). -->
+        <intent>
+            <action android:name="miui.intent.action.scanbarcode" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:hardwareAccelerated="true"
+        android:requestLegacyExternalStorage="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NeoCalendar"
+        android:usesCleartextTraffic="false">
+        <!-- Le scanner de QR code de Google se télécharge à l'installation plutôt qu'au premier scan. -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />
+
+        <!-- L'app Compose : l'icône principale, les liens profonds, le widget et les notifications. -->
+        <activity
+            android:name=".nativeapp.NativeActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="neo-calendar" android:host="event" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Le choix des calendriers du widget : ouvert à la pose, et par « Reconfigurer » (appui long). -->
+        <activity
+            android:name=".nativeapp.WidgetConfigActivity"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".NeoCalendarWidget"
+            android:exported="false"
+            android:label="@string/widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/neo_calendar_widget_info" />
+        </receiver>
+
+        <!-- Résultat de la pose de mise à jour sans appui (PackageInstaller, Android 12+). -->
+        <receiver
+            android:name=".nativeapp.SelfInstallReceiver"
+            android:exported="false" />
+
+        <!-- Alarms do not survive a reboot, so the pending reminders are
+             re-armed when the phone comes back up. -->
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- La synchronisation intégrée : un service au premier plan tant que le moteur doit tourner, relancé à l'allumage si l'utilisateur l'a demandé. -->
+        <service
+            android:name=".nativeapp.sync.SyncService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Neo Calendar embeds Syncthing, a continuous file synchronization engine. When the user enables it, it runs in the background to send and receive calendar notes between the user's own devices as they change." />
+        </service>
+
+        <receiver
+            android:name=".nativeapp.sync.SyncBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Binding this service is a privileged operation: only the launcher,
+             which holds BIND_REMOTEVIEWS, may drive the widget's list. -->
+        <service
+            android:name=".WidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+    </application>
+</manifest>

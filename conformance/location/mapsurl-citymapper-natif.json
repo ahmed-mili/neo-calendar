@@ -1,0 +1,14 @@
+{
+  "name": "Citymapper natif",
+  "fn": "location.mapsUrl",
+  "input": {
+    "destination": {
+      "kind": "point",
+      "value": "46.12,3.46"
+    },
+    "app": "citymapper",
+    "travelMode": "auto",
+    "native": true
+  },
+  "expected": "citymapper://directions?endcoord=46.12%2C3.46"
+}

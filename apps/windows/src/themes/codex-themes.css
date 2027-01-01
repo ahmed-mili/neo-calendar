@@ -1,0 +1,248 @@
+/* Generated from the user-provided codex-theme-v1 palettes.
+   Fonts use local system fallbacks; this bundle does not include font files. */
+
+.nc-theme-ayu,
+html.nc-theme-ayu,
+body.nc-theme-ayu {
+    color-scheme: dark;
+    --background-primary: #10141c;
+    --background-secondary: #1a1d24;
+    --background-modifier-form-field: #1d2128;
+    --background-modifier-hover: #25282e;
+    --background-modifier-border: #33363b;
+    --background-modifier-border-hover: #aa8741;
+    --text-normal: #bfbdb6;
+    --text-muted: #8a8a88;
+    --text-faint: #646566;
+    --text-on-accent: #10141c;
+    --text-error: #f26d78;
+    --interactive-normal: #1a1d24;
+    --interactive-hover: #25282e;
+    --interactive-accent: #e6b450;
+
+    --nc-bg-primary: #10141c;
+    --nc-bg-secondary: #1a1d24;
+    --nc-bg-crust: #0b0e14;
+    --nc-surface: color-mix(in srgb, #10141c 100%, transparent);
+    --nc-surface-hover: #25282e;
+    --nc-text-primary: #bfbdb6;
+    --nc-text-secondary: #8a8a88;
+    --nc-text-faint: #646566;
+    --nc-border: #33363b;
+    --nc-accent: #e6b450;
+    --nc-accent-strong: #ddb666;
+    --nc-accent-text: #10141c;
+    --nc-danger: #f26d78;
+    --nc-success: #70bf56;
+    --nc-skill: #d0a1ff;
+    --nc-ui-font: Inter;
+    --nc-code-font: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+    --nc-theme-surface: #10141c;
+    --nc-theme-ink: #bfbdb6;
+    --nc-theme-accent: #e6b450;
+    --nc-window-opacity: 1;
+    --nc-wallpaper-overlay: linear-gradient(transparent, transparent);
+    --nc-wallpaper: linear-gradient(#10141c, #10141c);
+}
+
+html.nc-theme-ayu body,
+body.nc-theme-ayu {
+    background: #10141c;
+}
+
+.nc-theme-github,
+html.nc-theme-github,
+body.nc-theme-github {
+    color-scheme: dark;
+    --background-primary: #0d1117;
+    --background-secondary: #191d23;
+    --background-modifier-form-field: #1d2228;
+    --background-modifier-hover: #272b31;
+    --background-modifier-border: #383d43;
+    --background-modifier-border-hover: #1a55b0;
+    --text-normal: #e6edf3;
+    --text-muted: #a5abb1;
+    --text-faint: #757b81;
+    --text-on-accent: #ffffff;
+    --text-error: #f85149;
+    --interactive-normal: #191d23;
+    --interactive-hover: #272b31;
+    --interactive-accent: #1f6feb;
+
+    --nc-bg-primary: #0d1117;
+    --nc-bg-secondary: #191d23;
+    --nc-bg-crust: #090c10;
+    --nc-surface: color-mix(in srgb, #0d1117 100%, transparent);
+    --nc-surface-hover: #272b31;
+    --nc-text-primary: #e6edf3;
+    --nc-text-secondary: #a5abb1;
+    --nc-text-faint: #757b81;
+    --nc-border: #383d43;
+    --nc-accent: #1f6feb;
+    --nc-accent-strong: #4b8bed;
+    --nc-accent-text: #ffffff;
+    --nc-danger: #f85149;
+    --nc-success: #3fb950;
+    --nc-skill: #bc8cff;
+    --nc-ui-font: Inter;
+    --nc-code-font: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+    --nc-theme-surface: #0d1117;
+    --nc-theme-ink: #e6edf3;
+    --nc-theme-accent: #1f6feb;
+    --nc-window-opacity: 1;
+    --nc-wallpaper-overlay: linear-gradient(transparent, transparent);
+    --nc-wallpaper: linear-gradient(#0d1117, #0d1117);
+}
+
+html.nc-theme-github body,
+body.nc-theme-github {
+    background: #0d1117;
+}
+
+.nc-theme-one,
+html.nc-theme-one,
+body.nc-theme-one {
+    color-scheme: dark;
+    --background-primary: #282c34;
+    --background-secondary: #2f333c;
+    --background-modifier-form-field: #32363e;
+    --background-modifier-hover: #383c45;
+    --background-modifier-border: #424750;
+    --background-modifier-border-hover: #4363a1;
+    --text-normal: #abb2bf;
+    --text-muted: #848a95;
+    --text-faint: #676c77;
+    --text-on-accent: #ffffff;
+    --text-error: #e06c75;
+    --interactive-normal: #2f333c;
+    --interactive-hover: #383c45;
+    --interactive-accent: #4d78cc;
+
+    --nc-bg-primary: #282c34;
+    --nc-bg-secondary: #2f333c;
+    --nc-bg-crust: #1c1f24;
+    --nc-surface: color-mix(in srgb, #282c34 100%, transparent);
+    --nc-surface-hover: #383c45;
+    --nc-text-primary: #abb2bf;
+    --nc-text-secondary: #848a95;
+    --nc-text-faint: #676c77;
+    --nc-border: #424750;
+    --nc-accent: #4d78cc;
+    --nc-accent-strong: #6285c9;
+    --nc-accent-text: #ffffff;
+    --nc-danger: #e06c75;
+    --nc-success: #98c379;
+    --nc-skill: #c162de;
+    --nc-ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --nc-code-font: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+    --nc-theme-surface: #282c34;
+    --nc-theme-ink: #abb2bf;
+    --nc-theme-accent: #4d78cc;
+    --nc-window-opacity: 1;
+    --nc-wallpaper-overlay: linear-gradient(transparent, transparent);
+    --nc-wallpaper: linear-gradient(#282c34, #282c34);
+}
+
+html.nc-theme-one body,
+body.nc-theme-one {
+    background: #282c34;
+}
+
+.nc-theme-rose-pine,
+html.nc-theme-rose-pine,
+body.nc-theme-rose-pine {
+    color-scheme: dark;
+    --background-primary: #232136;
+    --background-secondary: #2d2b40;
+    --background-modifier-form-field: #312f44;
+    --background-modifier-hover: #3a384d;
+    --background-modifier-border: #49475c;
+    --background-modifier-border-hover: #b2787c;
+    --text-normal: #e0def4;
+    --text-muted: #a7a5bb;
+    --text-faint: #7e7c91;
+    --text-on-accent: #232136;
+    --text-error: #eb6f92;
+    --interactive-normal: #2d2b40;
+    --interactive-hover: #3a384d;
+    --interactive-accent: #ea9a97;
+
+    --nc-bg-primary: #232136;
+    --nc-bg-secondary: #2d2b40;
+    --nc-bg-crust: #181726;
+    --nc-surface: color-mix(in srgb, #232136 88%, transparent);
+    --nc-surface-hover: #3a384d;
+    --nc-text-primary: #e0def4;
+    --nc-text-secondary: #a7a5bb;
+    --nc-text-faint: #7e7c91;
+    --nc-border: #49475c;
+    --nc-accent: #ea9a97;
+    --nc-accent-strong: #e8a9ab;
+    --nc-accent-text: #232136;
+    --nc-danger: #eb6f92;
+    --nc-success: #9ccfd8;
+    --nc-skill: #c4a7e7;
+    --nc-ui-font: Inter;
+    --nc-code-font: "JetBrains Mono";
+    --nc-theme-surface: #232136;
+    --nc-theme-ink: #e0def4;
+    --nc-theme-accent: #ea9a97;
+    --nc-window-opacity: 0.88;
+    --nc-wallpaper-overlay: linear-gradient(transparent, transparent);
+    --nc-wallpaper: linear-gradient(#232136, #232136);
+}
+
+html.nc-theme-rose-pine body,
+body.nc-theme-rose-pine {
+    background: #232136;
+}
+
+.nc-theme-vercel,
+html.nc-theme-vercel,
+body.nc-theme-vercel {
+    color-scheme: dark;
+    --background-primary: #000000;
+    --background-secondary: #0d0d0d;
+    --background-modifier-form-field: #121212;
+    --background-modifier-hover: #1c1c1c;
+    --background-modifier-border: #2f2f2f;
+    --background-modifier-border-hover: #004fb7;
+    --text-normal: #ededed;
+    --text-muted: #a6a6a6;
+    --text-faint: #727272;
+    --text-on-accent: #ffffff;
+    --text-error: #f13242;
+    --interactive-normal: #0d0d0d;
+    --interactive-hover: #1c1c1c;
+    --interactive-accent: #0071f6;
+
+    --nc-bg-primary: #000000;
+    --nc-bg-secondary: #0d0d0d;
+    --nc-bg-crust: #000000;
+    --nc-surface: color-mix(in srgb, #000000 100%, transparent);
+    --nc-surface-hover: #1c1c1c;
+    --nc-text-primary: #ededed;
+    --nc-text-secondary: #a6a6a6;
+    --nc-text-faint: #727272;
+    --nc-border: #2f2f2f;
+    --nc-accent: #0071f6;
+    --nc-accent-strong: #348afa;
+    --nc-accent-text: #ffffff;
+    --nc-danger: #f13242;
+    --nc-success: #00ab3e;
+    --nc-skill: #9540D5;
+    --nc-ui-font: Geist, Inter;
+    --nc-code-font: "Geist Mono", ui-monospace, "SFMono-Regular";
+    --nc-theme-surface: #000000;
+    --nc-theme-ink: #ededed;
+    --nc-theme-accent: #0071f6;
+    --nc-window-opacity: 1;
+    --nc-wallpaper-overlay: linear-gradient(transparent, transparent);
+    --nc-wallpaper: linear-gradient(#000000, #000000);
+}
+
+html.nc-theme-vercel body,
+body.nc-theme-vercel {
+    background: #000000;
+}
+

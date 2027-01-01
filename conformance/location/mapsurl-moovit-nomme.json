@@ -1,0 +1,15 @@
+{
+  "name": "Moovit avec nom",
+  "fn": "location.mapsUrl",
+  "input": {
+    "destination": {
+      "kind": "point",
+      "value": "46.12,3.46",
+      "label": "Ecole Bat. C"
+    },
+    "app": "moovit",
+    "travelMode": "auto",
+    "native": true
+  },
+  "expected": "moovit://directions?dest_lat=46.12&dest_lon=3.46&dest_name=Ecole%20Bat.%20C"
+}

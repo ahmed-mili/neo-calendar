@@ -1,0 +1,14 @@
+{
+  "name": "Citymapper sur le web",
+  "fn": "location.mapsUrl",
+  "input": {
+    "destination": {
+      "kind": "point",
+      "value": "46.12,3.46"
+    },
+    "app": "citymapper",
+    "travelMode": "auto",
+    "native": false
+  },
+  "expected": "https://citymapper.com/directions?endcoord=46.12%2C3.46"
+}

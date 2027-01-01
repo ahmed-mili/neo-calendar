@@ -1,0 +1,1058 @@
+/* ── Quick Add (Plan C) ─────────────────────────────────────── */
+
+.nc-quick-add {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--nc-border);
+    background: var(--nc-bg-primary);
+    flex-shrink: 0;
+}
+
+.nc-quick-add-input {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--nc-border);
+    border-radius: 6px;
+    background: var(--nc-bg-secondary);
+    color: var(--nc-text-primary);
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--nc-transition-fast);
+}
+
+.nc-quick-add-input:focus {
+    border-color: var(--nc-accent);
+}
+
+.nc-quick-add-input::placeholder {
+    color: var(--nc-text-faint);
+}
+
+/* ── Tasks panel ─────────────────────────────────────────────── */
+
+.nc-tasks-panel {
+    padding: var(--nc-spacing-sm);
+    overflow-y: auto;
+    flex: 1;
+}
+
+/* Chercher dans les taches de la barre laterale. Le champ est au-dessus des
+   deux piles parce qu'il repond pour les deux : « A faire » et « Termine » se
+   filtrent ensemble, et chercher deplie la seconde le temps de la recherche. */
+.nc-tasks-search {
+    margin-bottom: 8px;
+}
+
+.nc-tasks-search input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 10px;
+    border: 1px solid var(--nc-border, var(--background-modifier-border));
+    border-radius: 8px;
+    background: transparent;
+    color: var(--nc-text-primary, var(--text-normal));
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.nc-tasks-search input::placeholder {
+    color: var(--nc-text-faint, var(--text-faint));
+}
+
+.nc-tasks-search input:focus {
+    outline: none;
+    border-color: var(--interactive-accent);
+}
+
+.nc-tasks-section + .nc-tasks-section {
+    margin-top: 10px;
+}
+
+.nc-tasks-section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--nc-text-secondary);
+    margin: 8px 0 4px;
+}
+
+/* Only the completed section folds; it gets a pointer, the others do not. */
+.nc-tasks-section-title.nc-tasks-collapsible {
+    cursor: pointer;
+    user-select: none;
+}
+
+.nc-tasks-chevron {
+    display: inline-flex;
+    align-items: center;
+    /* Points right when closed, down when open. */
+    transform: rotate(-90deg);
+    transition: transform var(--nc-transition-fast);
+}
+
+.nc-tasks-chevron.nc-open {
+    transform: rotate(0deg);
+}
+
+.nc-tasks-count {
+    font-weight: 500;
+    color: var(--nc-text-faint);
+}
+
+.nc-tasks-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    /* A visible gap between rows, not just a radius on each: consecutive
+       tasks from the same calendar share the same tint, and flush against
+       each other with square corners meeting they read as one solid slab
+       rather than a list — the radius alone did nothing when there was no
+       background showing through between rows to reveal it. */
+    margin-bottom: 2px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    /* Which calendar a task belongs to now reads from the row's own tint
+       rather than a separate dot — set via `--nc-tasks-item-tint` where a
+       row wants one; a row that doesn't set it (the mix falls back to
+       transparent) keeps its plain background exactly as before. Kept
+       subtle (8%): this is a whole row, not a small swatch, and the same
+       percentage that reads as a light tint on a dot paints a whole row as a
+       near-solid block. */
+    background: color-mix(
+        in srgb,
+        var(--nc-tasks-item-tint, transparent) 8%,
+        transparent
+    );
+    transition: background var(--nc-transition-fast);
+}
+
+.nc-tasks-item:last-child {
+    margin-bottom: 0;
+}
+
+.nc-tasks-item:hover {
+    background: color-mix(
+        in srgb,
+        var(--nc-tasks-item-tint, transparent) 8%,
+        var(--nc-bg-hover)
+    );
+}
+
+.nc-tasks-item.nc-task-completed {
+    opacity: 0.6;
+}
+
+.nc-tasks-item.nc-task-completed .nc-tasks-title {
+    text-decoration: line-through;
+}
+
+.nc-tasks-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.nc-tasks-checkbox:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+/* Same grow-and-brighten-on-hover, shrink-on-press feedback as the grid's
+   own task checkbox (see .nc-task-checkbox in CalendarGrid.css) — this is
+   the same control's other home, in the full task list rather than a block,
+   and it reads oddly if only one of the two answers a hover. */
+.nc-tasks-checkbox svg {
+    opacity: 0.85;
+    transition: transform 0.1s ease, opacity 0.1s ease;
+    transform-origin: center;
+}
+
+.nc-tasks-checkbox:not(:disabled):hover svg {
+    transform: scale(1.2);
+    opacity: 1;
+}
+
+.nc-tasks-checkbox:not(:disabled):active svg {
+    transform: scale(0.85);
+}
+
+/* The calendar's colour, so a task still says which calendar it came from
+   once it has left the grid. */
+.nc-tasks-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.nc-tasks-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nc-tasks-date {
+    font-size: 11px;
+    color: var(--nc-text-faint);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+/* A deadline is a different promise from a day set aside for the work, so it
+   is flagged rather than left to look like an ordinary date. */
+.nc-tasks-due-mark {
+    margin-right: 3px;
+    opacity: 0.75;
+}
+
+/* Overdue is the one thing this panel exists to surface, so it is the one
+   thing that gets a colour. */
+.nc-tasks-late {
+    color: var(--color-red, #e5534b);
+    font-weight: 600;
+}
+
+.nc-tasks-empty {
+    padding: 12px 8px;
+    font-size: 12px;
+    color: var(--nc-text-faint);
+    text-align: center;
+}
+
+.nc-tasks-add-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 8px;
+    margin-top: 8px;
+    border: 1px dashed var(--nc-border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--nc-text-faint);
+    cursor: pointer;
+    font-size: 12px;
+    transition: var(--nc-transition-paint);
+}
+
+.nc-tasks-add-btn:hover {
+    border-color: var(--nc-accent);
+    color: var(--nc-accent);
+    background: var(--nc-bg-hover);
+}
+
+/* ── Desktop task summary and modal ─────────────────────────── */
+
+.nc-sidebar-title-row-static {
+    cursor: default;
+}
+
+.nc-sidebar-title-row-static:hover {
+    background: transparent;
+}
+
+.nc-desktop-tasks-summary {
+    display: flex;
+    flex-direction: column;
+    padding: 2px 8px 8px;
+    min-width: 0;
+}
+
+/* Same shape as a calendar row in the list above it — a plain field, not a
+   tag. The status colour is always on the icon; the row itself only picks it
+   up on hover, so the sidebar isn't showing two solid colour blocks at rest. */
+.nc-desktop-tasks-row {
+    display: flex;
+    align-items: center;
+    gap: var(--nc-spacing-sm);
+    width: 100%;
+    padding: 6px 8px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    box-shadow: none !important;
+    color: var(--nc-text-primary);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background var(--nc-transition-fast);
+}
+
+.nc-desktop-tasks-row-label {
+    flex: 1;
+    text-align: left;
+    min-width: 0;
+}
+
+.nc-desktop-tasks-row-todo:hover {
+    background: color-mix(
+        in srgb,
+        var(--color-orange, #e9973f) 18%,
+        transparent
+    );
+}
+
+.nc-desktop-tasks-row-complete:hover {
+    background: color-mix(
+        in srgb,
+        var(--color-green, #2f9e44) 18%,
+        transparent
+    );
+}
+
+.nc-desktop-tasks-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--nc-text-secondary);
+}
+
+.nc-desktop-tasks-summary .nc-desktop-tasks-row:focus-visible,
+.nc-task-modal-close:focus-visible,
+.nc-task-modal .nc-tasks-item:focus-visible,
+.nc-task-modal .nc-tasks-checkbox:focus-visible {
+    outline: 2px solid var(--nc-accent, var(--interactive-accent));
+    outline-offset: 2px;
+}
+
+.nc-task-modal-backdrop {
+    --nc-bg-primary: var(--background-primary);
+    --nc-bg-secondary: var(--background-secondary);
+    --nc-bg-hover: var(--background-modifier-hover);
+    --nc-text-primary: var(--text-normal);
+    --nc-text-secondary: var(--text-muted);
+    --nc-text-faint: var(--text-faint);
+    --nc-border: var(--background-modifier-border);
+    --nc-accent: var(--interactive-accent);
+
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.nc-task-modal {
+    width: min(560px, calc(100vw - 48px));
+    max-width: calc(100vw - 48px);
+    max-height: min(640px, calc(100vh - 48px));
+    min-width: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: color-mix(
+        in srgb,
+        var(--nc-bg-primary) 88%,
+        transparent
+    );
+    color: var(--nc-text-primary);
+    border: 1px solid var(--nc-border);
+    border-radius: 12px;
+    box-shadow: 0 24px 48px -8px rgba(0, 0, 0, 0.48),
+        0 4px 12px -1px rgba(0, 0, 0, 0.24);
+    backdrop-filter: blur(28px) brightness(1.16);
+    -webkit-backdrop-filter: blur(28px) brightness(1.16);
+}
+
+.nc-task-modal-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--nc-border);
+}
+
+.nc-task-modal-header h2 {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    line-height: 1.3;
+}
+
+.nc-task-modal-close {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--nc-text-secondary);
+    cursor: pointer;
+}
+
+.nc-task-modal-close:hover {
+    background: var(--nc-bg-hover) !important;
+    color: var(--nc-text-primary);
+}
+
+/* ── Chercher dans la liste ouverte ───────────────────────────────────
+ *
+ * Une seule fiche sert « A faire » et « Termine », donc un seul champ y
+ * repond. Il est pose sous l'en-tete et hors du defilement : une liste de
+ * cinquante taches ne doit pas emporter le champ avec elle en defilant.
+ */
+.nc-task-modal-search {
+    flex: 0 0 auto;
+    padding: 0 12px 8px;
+}
+
+.nc-task-modal-search input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 10px;
+    border: 1px solid var(--nc-border, var(--background-modifier-border));
+    border-radius: 8px;
+    background: transparent;
+    color: var(--nc-text-primary, var(--text-normal));
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.nc-task-modal-search input::placeholder {
+    color: var(--nc-text-faint, var(--text-faint));
+}
+
+.nc-task-modal-search input:focus {
+    outline: none;
+    border-color: var(--interactive-accent);
+}
+
+/* Une liste vide sans un mot se lit comme une panne. */
+.nc-task-modal-empty {
+    margin: 0;
+    padding: 18px 8px;
+    color: var(--nc-text-faint, var(--text-faint));
+    font-size: 12.5px;
+    text-align: center;
+}
+
+.nc-task-modal-list {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 8px;
+}
+
+/* Marks off a task just ticked here, held at the bottom of the To do list
+   until it's closed rather than vanishing straight to the Complete list. */
+.nc-task-modal-subheading {
+    margin: 10px 8px 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--nc-border, var(--background-modifier-border));
+    color: var(--nc-text-faint, var(--text-faint));
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.nc-task-modal .nc-tasks-item,
+.nc-task-modal .nc-tasks-title {
+    min-width: 0;
+}
+
+.nc-task-modal .nc-tasks-title {
+    overflow-wrap: anywhere;
+}
+
+/* ── Selection Rectangle ─────────────────────────────────────── */
+
+.nc-selection-mirror {
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    border-radius: 0;
+    z-index: 7;
+    pointer-events: none;
+    min-height: 4px;
+}
+
+/* ── Event Popup (Notion-style floating card) ────────────────── */
+
+/* Blurs the grid behind the popup itself, not just the sliver of it directly
+   under the popup's own translucent body (which `.nc-event-popup`'s own
+   `backdrop-filter` already handled) — everything else about the popup is
+   untouched: no background tint, no click handler, purely visual. */
+.nc-event-popup-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    pointer-events: none;
+}
+
+/* Le verre imbriqué, sur PC seulement.
+   ─────────────────────────────────────
+   Deux flous empilés font une couture : la grille floutée à 6 px, et sous le
+   panneau un rectangle refloué à 28 px par le panneau lui-même. Le bord se
+   lisait. La planche de comparaison du 2026-09-04 tranchait pour sa carte C,
+   « nested in a blurred parent » : un seul flou, porté par ce qui est derrière,
+   la carte posée dessus sans en porter aucun.
+
+   C'est du CSS seul, le calque restant le frère du panneau plutôt que son
+   parent. Un parent portant `backdrop-filter` devient le bloc conteneur ET le
+   contexte d'empilement de tout ce qu'il contient : le panneau y serait plafonné
+   à z 49, et le `.nc-datepicker` portalisé sur le `body` à z 1000 passerait
+   par-dessus des dialogues du panneau écrits pour être au-dessus de lui. Le
+   rendu ne s'en distingue pas — un panneau à 88 % laisse voir 12 % de ce qui
+   est derrière, et ce qui est derrière est le calque, déjà flouté.
+
+   Le téléphone garde ses deux flous : sa feuille monte du bas sur toute la
+   largeur, il n'y a pas de bord à voir, et la WebView n'a pas montré qu'elle
+   savait rendre un flou de 28 px sur l'écran entier sans y perdre. */
+body:not(.nc-platform-android) .nc-event-popup-backdrop {
+    backdrop-filter: blur(28px) brightness(1.16);
+    -webkit-backdrop-filter: blur(28px) brightness(1.16);
+}
+
+body:not(.nc-platform-android) .nc-event-popup {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.nc-event-popup {
+    /* The --nc-* design tokens are declared on :root, where Obsidian's native
+       theme vars (--background-*, --text-*) are out of scope, so they bake to
+       empty. Re-map them HERE: the popup is a <body> descendant, where the
+       native vars DO resolve — this is what makes the panel genuinely
+       theme-aware (light/dark/custom) instead of relying on cascade accidents. */
+    --nc-bg-primary: var(--background-primary);
+    --nc-bg-secondary: var(--background-secondary);
+    /* Un voile, pas une dalle. La couleur de survol du theme est la surface
+       deja melangee a 22 % vers l'encre : mesure sur le panneau en theme
+       sombre, une ligne allumee sortait a rgb(67, 69, 90) sur un fond
+       rgb(30, 30, 46) — un bloc gris pose sur du bleu nuit, ce a quoi
+       ressemblaient un champ Rappels rempli et une description ouverte. */
+    --nc-bg-hover: color-mix(in srgb, var(--text-normal) 10%, transparent);
+    --nc-text-primary: var(--text-normal);
+    --nc-text-secondary: var(--text-muted);
+    --nc-text-faint: var(--text-faint);
+    --nc-border: var(--background-modifier-border);
+    --nc-accent: var(--interactive-accent);
+    --nc-accent-text: var(--text-on-accent);
+    --nc-error: var(--text-error);
+
+    position: fixed;
+    /* Un verre depoli, pas une vitre : le fond d'ecran passe un peu plus qu'a
+       90 %, et le flou est assez large pour que ce qui est derriere devienne
+       une matiere et non un texte qu'on lit a travers le panneau. */
+    background: color-mix(in srgb, var(--background-primary) 88%, transparent);
+    backdrop-filter: blur(28px) brightness(1.16);
+    -webkit-backdrop-filter: blur(28px) brightness(1.16);
+    border: 1px solid var(--nc-border);
+    border-radius: 12px;
+    box-shadow: 0 24px 48px -8px rgba(0, 0, 0, 0.48),
+        0 4px 12px -1px rgba(0, 0, 0, 0.24);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    /* Le panneau ne doit jamais depasser du viewport. Le cas qui mord est le
+       clavier virtuel : sur telephone il ampute environ 40 % de la hauteur, et
+       un panneau haut de 520 px se retrouvait a deborder de 112 px d'une fenetre
+       ramenee a 420 px — avec `overflow: hidden` et sans borne, tout le bas
+       (calendrier, description, boutons) devenait inatteignable au moment
+       precis ou l'on saisit. `dvh` suit la hauteur reellement visible, donc le
+       clavier ; `vh`, fige, ne le suivrait pas. */
+    /* 520 px = POPUP_MAX_HEIGHT (EventPanel.helpers.ts), qui sert au calcul du
+       placement ; garder les deux valeurs en phase. 24 px = 2 x POPUP_MARGIN. */
+    max-height: min(520px, calc(100vh - 24px));
+    max-height: min(520px, calc(100dvh - 24px));
+    color: var(--nc-text-primary);
+    animation: nc-popup-in 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    transform-origin: top left;
+}
+
+.nc-event-popup.nc-placement-left {
+    transform-origin: top right;
+}
+.nc-event-popup.nc-placement-below {
+    transform-origin: top center;
+}
+
+@keyframes nc-popup-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(-2px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* Le panneau repart par ou il est arrive.
+   Sans cette regle il s'evanouissait entre deux images — mesure a l'ecran :
+   plus rien 35 ms apres le clic sur la croix — alors qu'il avait mis 180 ms a
+   apparaitre. Une moitie de mouvement se lit comme une panne, pas comme de la
+   vivacite.
+   Plus court que l'entree et sur une courbe qui accelere (celle de
+   nc-calendar-event-exit) : ce qui s'en va n'a pas a se faire attendre.
+   `forwards` retient l'etat final, sinon le panneau reprend sa taille pleine
+   le temps de l'image qui separe la fin de l'animation du demontage. */
+.nc-event-popup.nc-popup-leaving {
+    animation: nc-popup-out 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    pointer-events: none;
+}
+
+@keyframes nc-popup-out {
+    from {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.96) translateY(-2px);
+    }
+}
+
+/* ── Right-click line indicator ─────────────────────────────── */
+
+.nc-context-line {
+    position: absolute;
+    height: 4px;
+    background: #fff;
+    border-radius: 999px;
+    z-index: 20;
+    pointer-events: none;
+    box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.5);
+}
+
+/* ── Context Menu ──────────────────────────────────────────── */
+
+.nc-context-menu {
+    /* Same root-cause remap as .nc-event-popup: --nc-* are declared on :root,
+       where Obsidian's native theme vars don't resolve, so they bake empty.
+       Re-map here (a <body> descendant) so the glass/colours are theme-aware. */
+    --nc-bg-primary: var(--background-primary);
+    --nc-bg-hover: var(--background-modifier-hover);
+    --nc-text-primary: var(--text-normal);
+    --nc-text-secondary: var(--text-muted);
+    --nc-text-faint: var(--text-faint);
+    --nc-border: var(--background-modifier-border);
+    --nc-error: var(--text-error);
+
+    position: fixed;
+    min-width: 180px;
+    /* Match the Event panel: theme-aware glass (≈90% + blur), 12px radius, the
+       same two-layer shadow and hairline border. */
+    background: color-mix(in srgb, var(--background-primary) 90%, transparent);
+    backdrop-filter: blur(12px) brightness(1.2);
+    -webkit-backdrop-filter: blur(12px) brightness(1.2);
+    border: 1px solid var(--nc-border);
+    border-radius: 12px;
+    box-shadow: 0 24px 48px -8px rgba(0, 0, 0, 0.48),
+        0 4px 12px -1px rgba(0, 0, 0, 0.24);
+    color: var(--nc-text-primary);
+    /* Portaled to <body>: above the app and the event popup (z 10000). */
+    z-index: 10001;
+    padding: 5px;
+    animation: nc-context-in 120ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.nc-context-menu-item {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    font-size: 13px;
+    color: var(--nc-text-primary);
+    /* !important: Obsidian's `.theme-dark button` (0,1,1) paints a solid surface
+       (the grey "raised pill") over our items; keep them flat & transparent so
+       only the hover fill shows — matching the panel's own menus. */
+    background: transparent !important;
+    border: none;
+    box-shadow: none !important;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    transition: background var(--nc-transition-fast),
+        color var(--nc-transition-fast);
+}
+
+.nc-context-menu-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--nc-text-secondary);
+}
+
+.nc-context-menu-label {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Subtle highlight like the panel's own menus — a soft hover fill, NOT a full
+   accent bar; the icon/text just brighten to primary. */
+.nc-context-menu-item:hover:not(:disabled) {
+    background: var(--nc-bg-hover) !important;
+    color: var(--nc-text-primary);
+}
+
+.nc-context-menu-item:hover:not(:disabled) .nc-context-menu-icon {
+    color: var(--nc-text-primary);
+}
+
+.nc-context-menu-item.nc-danger {
+    color: var(--nc-error, var(--text-error));
+}
+
+.nc-context-menu-item.nc-danger .nc-context-menu-icon {
+    color: var(--nc-error, var(--text-error));
+}
+
+/* Danger hover stays subtle: a soft red-tinted fill, the label keeps its red
+   (rather than the old full-red bar with white text). */
+.nc-context-menu-item.nc-danger:hover:not(:disabled),
+.nc-context-menu-item.nc-danger:hover:not(:disabled) .nc-context-menu-icon {
+    color: var(--nc-error, var(--text-error));
+}
+
+.nc-context-menu-item.nc-danger:hover:not(:disabled) {
+    background: color-mix(
+        in srgb,
+        var(--nc-error, var(--text-error)) 15%,
+        transparent
+    ) !important;
+}
+
+.nc-context-menu-item:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.nc-context-menu-shortcut {
+    font-size: 11px;
+    color: var(--nc-text-faint);
+    margin-left: 20px;
+}
+
+.nc-context-menu-separator {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--nc-border);
+}
+
+@keyframes nc-context-in {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ── Shift-to-multiselect: hint pill + marquee box ───────────── */
+
+/* Hint pill shown at the bottom-center while Shift is held (Notion-style). */
+.nc-shift-hint {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: var(--nc-bg-secondary);
+    color: var(--nc-text-primary);
+    border: 1px solid var(--nc-border);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+    z-index: 60;
+}
+
+/* Rubber-band rectangle drawn while Shift+dragging across the grid — the
+   familiar Windows selection box: translucent blue fill + solid blue 1px
+   border. Explicit rgba (not color-mix / theme vars) so it always renders the
+   same recognizable way regardless of theme. */
+.nc-marquee {
+    background-color: rgba(0, 120, 215, 0.25);
+    border: 1px solid rgb(0, 120, 215);
+    border-radius: 1px;
+    pointer-events: none;
+    z-index: 60;
+}
+
+/* ── Drop preview outline (during drag) ──────────────────────── */
+
+/* Snapped landing slot — an empty outline marking where the event will drop.
+   The filled .nc-drag-ghost follows the cursor freely; this stays snapped to
+   the grid, so the gap between them shows the pending snap (Notion-style).
+   border color is set inline from the event color. */
+.nc-drop-preview {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    /* Contour interieur de 1.5 px dans la couleur du calendrier, plus une ombre
+       douce : mesure sur Notion. En box-shadow et non en border, pour que le
+       cadre ne prenne pas 3 px de plus que le bloc qui atterrira. currentColor
+       porte la couleur de l'evenement, posee en style inline. */
+    box-shadow: rgba(0, 0, 0, 0.16) 0 4px 12px -2px,
+        currentColor 0 0 0 1.5px inset;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    pointer-events: none;
+    z-index: 5;
+    transition: top 80ms ease, height 80ms ease;
+}
+
+/* ── Draft preview (pending new event before it has a title) ── */
+
+.nc-draft-preview {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-left: 3px solid rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 0;
+    z-index: 6;
+    opacity: 0.85;
+    pointer-events: auto;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.nc-draft-preview-resize {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    cursor: ns-resize;
+    background: transparent;
+}
+
+.nc-draft-preview-resize:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* ── Drag ghost (DragOverlay) ────────────────────────────────── */
+
+/* Translucent block that follows the cursor while dragging, showing the
+   title and the live projected time. The snapped .nc-drop-preview outline
+   marks where it will land. */
+.nc-drag-ghost {
+    display: flex;
+    flex-direction: column;
+    min-width: 120px;
+    padding: var(--nc-spacing-xs) 10px;
+    border-left: 3px solid;
+    border-radius: var(--nc-event-radius);
+    font-size: var(--nc-event-font-size);
+    color: var(--nc-text-primary);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.nc-drag-ghost-title {
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nc-drag-ghost-time {
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.3;
+    white-space: nowrap;
+    opacity: 0.9;
+}
+
+/* ── Animations ──────────────────────────────────────────────── */
+
+@keyframes nc-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes nc-slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ── Undo link in deletion notices ── */
+.nc-undo-link {
+    color: var(--nc-accent);
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* ── Changement de fuseau horaire ─────────────────────────────
+   La question posée quand le système passe à un autre fuseau. Elle recouvre la
+   grille : les heures qu'elle affiche sont précisément ce dont on discute. */
+
+.nc-timezone-prompt-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.nc-timezone-prompt {
+    width: min(420px, 100%);
+    padding: 24px;
+    border: 1px solid var(--nc-border);
+    border-radius: 12px;
+    background: var(--nc-bg-primary);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+}
+
+.nc-timezone-prompt__title {
+    margin: 0 0 12px;
+    color: var(--nc-text-primary);
+    font-size: 17px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.nc-timezone-prompt__body {
+    margin: 0 0 20px;
+    color: var(--nc-text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.nc-timezone-prompt__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nc-timezone-prompt__button {
+    padding: 12px 16px;
+    border: 1px solid var(--nc-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--nc-text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nc-timezone-prompt__button:hover {
+    background: var(--nc-bg-secondary);
+}
+
+.nc-timezone-prompt__button--primary {
+    border-color: transparent;
+    background: var(--nc-accent);
+    color: var(--nc-accent-text);
+}
+
+/* Sur un téléphone, la question monte du bas : c'est là que le pouce attend,
+   et l'on y répond souvent d'une main, valise dans l'autre. */
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
+    .nc-timezone-prompt-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .nc-timezone-prompt {
+        width: 100%;
+        padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+        border: none;
+        border-radius: 16px 16px 0 0;
+    }
+}
+
+/* ── Infobulle ─────────────────────────────────────────────── */
+
+.nc-tooltip {
+    /* Même remap que .nc-context-menu : les --nc-* sont déclarés sur :root, où
+       les variables natives d'Obsidian ne résolvent pas et se figent vides.
+       Re-mappées ici (descendant de <body>) pour rester dépendantes du thème. */
+    --nc-text-primary: var(--text-normal);
+    --nc-border: var(--background-modifier-border);
+
+    position: fixed;
+    /* Pavé opaque, pas de verre dépoli : une infobulle doit se lire d'un coup
+       d'œil sur n'importe quel fond, contrairement aux menus de l'app.
+       --nc-bg-crust est la surface la plus sombre de chaque thème (et la plus
+       claire en apparence claire), donc lisible partout sans couleur en dur. */
+    background: var(--nc-bg-crust, var(--background-secondary, #11111b));
+    color: var(--nc-text-primary, var(--text-normal));
+    border: 1px solid
+        color-mix(in srgb, var(--nc-border, transparent) 60%, transparent);
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-family: var(--nc-ui-font, inherit);
+    font-size: 12px;
+    line-height: 1.35;
+    font-weight: 500;
+    /* Une ligne dans le cas courant (un libellé de bouton), mais le texte
+       passe à la ligne plutôt que d'être tronqué : certaines bulles portent une
+       URL entière, et une URL coupée ne renseigne plus sur rien. */
+    max-width: min(320px, calc(100vw - 16px));
+    overflow-wrap: anywhere;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+    /* Au-dessus de tout ce qui peut porter un déclencheur — menu contextuel
+       (10001), réglages et sélecteurs (80010) — mais sous le bandeau de
+       message (90000). Et surtout, jamais de prise sur le pointeur : une bulle
+       posée sous la souris volerait le survol du bouton qu'elle décrit, puis
+       son clic. */
+    z-index: 89000;
+    pointer-events: none;
+    animation: nc-tooltip-in 90ms ease-out;
+}
+
+@keyframes nc-tooltip-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}

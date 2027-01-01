@@ -1,0 +1,351 @@
+/*
+ * La barre unifiee : une seule ligne de 45 px, montee dans le slot du shell.
+ *
+ * Toutes les mesures viennent de reference-measurements.md, relevees au pixel
+ * sur la capture d'Ahmed a l'echelle 1:1 :
+ *
+ *   - chevron du menu, centre a 22 px du bord ; bascule a 56,5 px ;
+ *   - recherche a 185,5 px et creation a 215 px, calees a DROITE de la bande
+ *     laterale, l'espace flexible etant au milieu du groupe ;
+ *   - deux grammaires de surface seulement : pastille pleine de 30 px pour le
+ *     selecteur de vue et Today (6 px de vide entre elles, rayon 8 px), glyphe
+ *     nu sans aucun fond au repos pour tout le reste ;
+ *   - 26,5 px du bord droit de Today au centre du premier chevron, 31 px entre
+ *     les deux chevrons.
+ *
+ * La bande laterale mesure 238 px sur la capture et 220 px ici
+ * (--nc-sidebar-width) : les positions du groupe gauche sont donc comptees
+ * depuis SES deux bords a lui, ce qui est la traduction fidele de « calees a
+ * droite de la bande laterale ».
+ */
+
+/* UN seul fond de barre, et une seule hauteur : celle du shell. La reference
+   donne deux teintes, la zone principale et la bande laterale — exactement les
+   deux surfaces que le theme nomme deja. Chargee apres DesktopWindowShell.css,
+   donc cette regle-ci gagne sans `!important`. */
+/* The grid's canonical token must follow the runtime theme and opacity too.
+   Keep this alias in Windows-only CSS: Android imports App.css and the effects
+   module, but does not mount or import the window shell. */
+.nc-desktop-window-shell {
+    --nc-container-background: var(--nc-grid-container-background);
+    /* Resolve once above the calendar's local theme overrides. Both adjoining
+       segments must inherit this value, not resolve the theme name separately. */
+    --nc-sidebar-divider-color: var(--background-modifier-border);
+    /* Notion's neutral hover treatment, tinted by the active Neo palette. */
+    --nc-toolbar-hover: color-mix(in srgb, var(--nc-text-primary, var(--text-normal)) 10%, transparent);
+    --nc-toolbar-button: color-mix(in srgb, var(--nc-text-primary, var(--text-normal)) 7%, transparent);
+    --nc-toolbar-button-hover: color-mix(in srgb, var(--nc-text-primary, var(--text-normal)) 12%, transparent);
+    --nc-toolbar-button-border: color-mix(in srgb, var(--nc-text-primary, var(--text-normal)) 9%, transparent);
+    --nc-toolbar-focus: color-mix(in srgb, var(--nc-text-primary, var(--text-normal)) 50%, transparent);
+}
+
+.nc-desktop-window-shell .nc-sidebar {
+    border-right-color: var(--nc-sidebar-divider-color);
+}
+
+/* The toolbar keeps the toggle reachable. A collapsed Windows sidebar must
+   release its whole column, including the help button left by the shared UI. */
+.nc-desktop-window-shell .nc-sidebar.nc-sidebar-collapsed {
+    display: none;
+}
+
+/* Paint adjacent regions once. Tinting the left toolbar on top of the full
+   titlebar compounded its alpha (0.4 + 0.54 became 0.724). */
+.nc-desktop-window-shell .nc-desktop-titlebar:has(
+    .nc-desktop-toolbar__left[data-sidebar="open"]
+) {
+    background: linear-gradient(
+        to right,
+        var(--nc-sidebar-container-background, rgba(17, 17, 27, 0.54)) 0 var(--nc-sidebar-width),
+        var(--nc-chrome-container-background, rgba(17, 17, 27, 0.4)) var(--nc-sidebar-width) 100%
+    );
+}
+
+.nc-desktop-window-shell .nc-desktop-titlebar {
+    /* La barre est un CONTENEUR comme les autres, et prend leur opacite.
+       L'ancien en-tete, le titre du mois et la barre d'agenda partagent tous
+       `--nc-chrome-container-background` : la barre unifiee prend leur place,
+       elle prend donc leur materiau, sans facteur ni valeur a elle.
+
+       Cette teinte n'a de sens que depuis que le fond d'ecran passe DERRIERE
+       la barre (voir DesktopWindowShell.css) : posee sur la couleur unie du
+       fond de fenetre, elle ne faisait qu'assombrir une dalle. Posee sur
+       l'image, c'est le meme verre que le reste de l'application. */
+    background: var(--nc-chrome-container-background, rgba(17, 17, 27, 0.4));
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    /* Ce qui separe la derniere fleche de la commande « Reduire ». La capture
+       met un bouton de panneau droit dans cet intervalle ; Neo Calendar n'en a
+       pas, donc l'ecart est choisi, pas releve. */
+    padding-right: 24px;
+    /* La surface VIDE de la barre deplace la fenetre. Le shell ecoute le slot
+       lui-meme et exige `event.target === event.currentTarget` : sans cette
+       ligne, cette barre couvrirait le slot et le glissement mourrait. Chaque
+       chose sur laquelle on peut appuyer se readresse ci-dessous. */
+    pointer-events: none;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar button,
+.nc-desktop-window-shell .nc-desktop-toolbar a,
+.nc-desktop-window-shell .nc-desktop-toolbar input,
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-view-dropdown {
+    pointer-events: auto;
+}
+
+/* Le groupe gauche occupe exactement la bande laterale, et se resserre sur son
+   contenu des qu'elle est repliee — menu, bascule, recherche et creation
+   restent la, jamais rognes. */
+.nc-desktop-window-shell .nc-desktop-toolbar__left {
+    display: flex;
+    align-items: center;
+    flex: none;
+    box-sizing: border-box;
+    /* 22 px de centre pour un bouton de 24 px. */
+    padding-left: 10px;
+    /* 23 px du centre de la creation au bord droit de la bande. */
+    padding-right: 11px;
+}
+
+/* La bande laterale se prolonge dans la barre, comme sous la capture : le
+   groupe gauche est peint du fond de la colonne, et s'arrete a son bord. */
+.nc-desktop-window-shell .nc-desktop-toolbar__left[data-sidebar="open"] {
+    width: var(--nc-sidebar-width);
+    height: 100%;
+    /* The titlebar gradient already paints the sidebar token here. */
+    background: transparent;
+    border-right: 1px solid var(--nc-sidebar-divider-color);
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar__gap {
+    flex: 1 1 auto;
+    min-width: 8px;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar__drag-space {
+    flex: 1 1 auto;
+    min-width: 0;
+    align-self: stretch;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar__btn {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--nc-text-secondary, var(--nc-text-primary, inherit));
+    cursor: pointer;
+}
+
+/* Match the visible Notion glyphs, including the supplied SVG inner margins. */
+.nc-desktop-window-shell .nc-desktop-toolbar__btn > .nc-toolbar-icon,
+.nc-desktop-window-shell .nc-app-menu-trigger > .nc-toolbar-icon {
+    width: 22px;
+    height: 22px;
+}
+
+.nc-desktop-window-shell .nc-app-menu-trigger > .nc-toolbar-icon--chevron-down {
+    width: 24px;
+    height: 24px;
+    -webkit-mask-image: url("./assets/toolbar/chevron-down.svg");
+    mask-image: url("./assets/toolbar/chevron-down.svg");
+}
+
+.nc-desktop-window-shell .nc-toolbar-icon--sidebar {
+    -webkit-mask-image: url("./assets/toolbar/sidebar.svg");
+    mask-image: url("./assets/toolbar/sidebar.svg");
+}
+
+.nc-desktop-window-shell .nc-toolbar-icon--search {
+    -webkit-mask-image: url("./assets/toolbar/search.svg");
+    mask-image: url("./assets/toolbar/search.svg");
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar__btn > .nc-toolbar-icon--edit {
+    width: 18px;
+    height: 18px;
+    -webkit-mask-image: url("./assets/toolbar/edit.svg");
+    mask-image: url("./assets/toolbar/edit.svg");
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar__btn:hover {
+    background: var(--nc-toolbar-hover);
+    color: var(--nc-text-primary, inherit);
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar__btn:focus-visible {
+    outline: 1px solid var(--nc-toolbar-focus);
+    outline-offset: -1px;
+}
+
+/* Le chevron du menu a 22 px, la bascule a 56,5 px : 34,5 px entre centres,
+   donc 10,5 px entre deux boutons de 24 px. */
+.nc-desktop-window-shell .nc-app-menu-trigger + .nc-desktop-toolbar__btn {
+    margin-left: 10.5px;
+}
+
+/* Recherche puis creation : 29,5 px entre centres. */
+.nc-desktop-window-shell
+    .nc-desktop-toolbar__gap
+    + .nc-desktop-toolbar__btn
+    + .nc-desktop-toolbar__btn {
+    margin-left: 5.5px;
+}
+
+/* ── L'en-tete partage, invite dans la barre ─────────────────── */
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-header {
+    flex: 0 0 auto;
+    height: 100%;
+    padding: 0;
+    gap: 0;
+    background: transparent;
+    /* La barre est deja la ligne du haut : l'en-tete n'a plus de hauteur ni de
+       fond a lui. */
+    justify-content: flex-end;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-header-right {
+    gap: 0;
+}
+
+/* Les deux seules surfaces pleines de la barre : 30 px de haut dans 45, rayon
+   8 px, 6 px de vide entre elles. */
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-view-dropdown-btn,
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-btn-today {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid var(--nc-toolbar-button-border);
+    background: var(--nc-toolbar-button) !important;
+    color: var(--nc-text-primary, var(--text-normal));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    font-weight: 500;
+    transition: background-color 100ms ease, color 100ms ease;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-view-dropdown-btn:hover,
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-btn-today:hover {
+    background: var(--nc-toolbar-button-hover) !important;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-view-dropdown-btn:focus-visible,
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-btn-today:focus-visible {
+    outline: 1px solid var(--nc-toolbar-focus);
+    outline-offset: 2px;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-btn-today {
+    margin-left: 6px;
+}
+
+/* 26,5 px du bord droit de Today au centre du premier chevron : 14,5 px de
+   vide devant un bouton de 24 px. Puis 31 px entre les deux centres. */
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-header-nav {
+    margin-left: 14.5px;
+    gap: 7px;
+}
+
+/* Glyphes nus : aucun fond au repos, contrairement aux deux pastilles. */
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-header-nav .nc-btn {
+    width: 24px;
+    height: 24px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-header-nav .nc-btn > svg {
+    display: none;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-header-nav .nc-btn::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    background: currentColor;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-header-nav .nc-btn:first-child::before {
+    -webkit-mask-image: url("./assets/toolbar/chevron-left.svg");
+    mask-image: url("./assets/toolbar/chevron-left.svg");
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-header-nav .nc-btn:last-child::before {
+    -webkit-mask-image: url("./assets/toolbar/chevron-right.svg");
+    mask-image: url("./assets/toolbar/chevron-right.svg");
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-btn-settings > svg {
+    display: none;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-btn-settings::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask-image: url("./assets/toolbar/settings.svg");
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-image: url("./assets/toolbar/settings.svg");
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-btn-settings:hover,
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-header-nav .nc-btn:hover {
+    background: var(--nc-toolbar-hover) !important;
+    color: var(--nc-text-primary, inherit);
+}
+
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-btn-settings:focus-visible,
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-header-nav .nc-btn:focus-visible {
+    outline: 1px solid var(--nc-toolbar-focus);
+    outline-offset: -1px;
+}
+
+/* La pastille de mise a jour, quand elle a quelque chose a dire. */
+.nc-desktop-window-shell .nc-desktop-toolbar .nc-update-control {
+    flex: none;
+    margin-right: 8px;
+    pointer-events: auto;
+}
+
+/* Native focus is already published by DesktopWindowShell. Only the chrome
+   glyphs fade: the sidebar surface and Week/Today keep their normal contrast. */
+.nc-desktop-window-shell .nc-desktop-toolbar__left button > .nc-toolbar-icon,
+.nc-desktop-window-shell .nc-desktop-window-control > .nc-toolbar-icon,
+.nc-desktop-window-shell .nc-desktop-window-control > svg {
+    opacity: 1;
+    transition: opacity 100ms ease;
+}
+
+.nc-desktop-window-shell[data-focused="false"] .nc-desktop-toolbar__left button > .nc-toolbar-icon,
+.nc-desktop-window-shell[data-focused="false"] .nc-desktop-window-control > .nc-toolbar-icon,
+.nc-desktop-window-shell[data-focused="false"] .nc-desktop-window-control > svg {
+    opacity: 0.3;
+}

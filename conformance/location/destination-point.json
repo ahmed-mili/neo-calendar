@@ -1,0 +1,13 @@
+{
+  "name": "coordonnees du flux",
+  "fn": "location.destination",
+  "input": {
+    "location": "Ecole Bat. C C001",
+    "geo": "46.1200,3.4600"
+  },
+  "expected": {
+    "kind": "point",
+    "value": "46.1200,3.4600",
+    "label": "Ecole Bat. C C001"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "geo: pour un point",
+  "fn": "location.geoUrl",
+  "input": {
+    "destination": {
+      "kind": "point",
+      "value": "46.12,3.46"
+    }
+  },
+  "expected": "geo:46.12,3.46?q=46.12,3.46"
+}

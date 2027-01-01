@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="updates" path="updates/" />
+    <!-- Les pièces jointes du stockage privé, ouvertes dans une autre appli par un URI temporaire. -->
+    <files-path name="notes" path="Neo Calendar/" />
+    <!-- Et celles du dossier visible (/storage/emulated/0/Neo Calendar). -->
+    <external-path name="notes_visible" path="Neo Calendar/" />
+</paths>

@@ -1,0 +1,450 @@
+import * as React from "react";
+import { DisplayEvent, CalendarSource, ViewType } from "../types";
+import { TaskItem } from "../tasks/taskList";
+import { NeoEvent, CalendarInfo } from "../../types";
+import { formatMonthTitle, isAndroidRuntime } from "./CalendarUtils";
+import CalendarHeader from "./CalendarHeader";
+import CalendarSidebar from "./CalendarSidebar";
+import CalendarEventsPanel from "./CalendarEventsPanel";
+import { CalendarMenuItem } from "./CalendarItemMenu";
+import DayView from "./DayView";
+import WeekView from "./WeekView";
+import MonthView from "./MonthView";
+import ListView from "./ListView";
+import ThreeDayView from "./ThreeDayView";
+import { PlusIcon } from "./Icons";
+import TooltipLayer from "./Tooltip";
+import { useDrawerSwipe } from "./useDrawerSwipe";
+import { t } from "../i18n";
+
+interface CalendarLayoutProps {
+    currentDate: Date;
+    viewType: ViewType;
+    onViewTypeChange: (view: ViewType) => void;
+    dayCount: number;
+    onSetDayCount: (n: number) => void;
+    showWeekNumbers: boolean;
+    onToggleWeekNumbers: () => void;
+    onGoPrev: () => void;
+    onGoNext: () => void;
+    onGoToday: () => void;
+    onOpenSettings: () => void;
+    onShiftDays: (days: number) => void;
+    onShiftMonths: (months: number) => void;
+    onNewEvent: () => void;
+    events: DisplayEvent[];
+    calendarSources: CalendarSource[];
+    visibleDates: Date[];
+    firstDay: number;
+    timeFormat24h: boolean;
+    /** Let the day grid come to rest between two days instead of on whole ones. */
+    freeScroll?: boolean;
+    /** Les traits d'horaires de priere, et la couleur de leur calendrier. */
+    prayerLines?: import("./TimeGrid.types").PrayerLine[];
+    prayerColor?: string;
+    sidebarVisible: boolean;
+    onToggleSidebar: () => void;
+    onEventClick: (eventId: string) => void;
+    onEventDrag: (
+        eventId: string,
+        newStart: Date,
+        newEnd: Date
+    ) => Promise<boolean>;
+    onEventResize: (
+        eventId: string,
+        newStart: Date,
+        newEnd: Date
+    ) => Promise<boolean>;
+    onSelectRange: (start: Date, end: Date, allDay: boolean) => void;
+    onMonthDayClick: (date: Date) => void;
+    onContextMenu: (eventId: string, mouseEvent: MouseEvent) => void;
+    onToggleTask: (eventId: string, isDone: boolean) => Promise<boolean>;
+    onEmptyContextMenu?: (date: Date, mouseEvent: MouseEvent) => void;
+    onDateSelect: (date: Date) => void;
+    hiddenCalendars: Set<string>;
+    onToggleCalendar: (calendarId: string) => void;
+    defaultCalendarId: string;
+    soloCalendarId: string | null;
+    onSetDefaultCalendar: (calendarId: string) => void;
+    onShowOnly: (calendarId: string) => void;
+    tasks: TaskItem[];
+    today: string;
+    onAddTask: () => void;
+    onQuickAdd: (partialEvent: Partial<NeoEvent>) => void;
+    onOpenSearch: () => void;
+    onAddCalendar: () => void;
+    onRenameCalendar: (calendarId: string, newName: string) => Promise<void>;
+    onEditCalendarLink: (calendarId: string) => void;
+    /** Ce que l'application ajoute au menu d'un calendrier local (rappel,
+     *  liens ICS, horaires de prière), déjà construit : la colonne et le
+     *  panneau l'insèrent chacun à leur tour dans leur menu. Absent sur une
+     *  surface qui n'a rien à y mettre, comme le plugin Obsidian. */
+    extraMenuItems?: (calendarId: string) => CalendarMenuItem[];
+    /** The panel's own calendar's ICS links, for its Filters page. */
+    panelIcsFeeds?: { id: string; name: string }[];
+    onDeleteCalendar: (calendarId: string) => void;
+    onColorChange: (calendarId: string, color: string) => void;
+    onReorderCalendars: (orderedIds: string[]) => void;
+    onOpenCalendarFolder: (calendarId: string) => void;
+    onOpenRootFolder: () => void;
+    onCalendarClick: (calendarId: string) => void;
+    selectedCalendar: {
+        id: string;
+        name: string;
+        color: string;
+        type: CalendarInfo["type"];
+        editable: boolean;
+    } | null;
+    panelEvents: DisplayEvent[];
+    onAddPanelEvent: (calendarId: string) => void;
+    onCloseEventsPanel: () => void;
+    onPanelEventClick: (eventId: string) => void;
+    secondaryTimezones?: string[];
+    onAddTimezone: (tz: string) => void;
+    onRemoveTimezone: (tz: string) => void;
+    allDayCollapsed: boolean;
+    onToggleAllDayCollapsed: () => void;
+    draftSlot?: {
+        start: Date;
+        end: Date;
+        allDay: boolean;
+    } | null;
+    draftColor?: string;
+    onResizeDraft?: (range: import("./TimeGrid.types").DraftRange) => void;
+    contextLine?: { date: Date; top: number } | null;
+    panelPreview: import("./TimeGrid.types").DragPreview | null;
+    onPanelDragTarget: (
+        event: DisplayEvent | null,
+        target: import("./usePanelDrag").PanelDropTarget
+    ) => void;
+    onPanelDrop: (
+        event: DisplayEvent,
+        start: Date,
+        end: Date,
+        allDay: boolean
+    ) => void;
+    onEventUnschedule?: (eventId: string) => Promise<boolean>;
+    /**
+     * Où poser l'en-tête, quand la coque le demande.
+     *
+     * Windows monte sa barre de titre dans un slot de fenêtre : la fonction
+     * reçoit l'en-tête DÉJÀ construit et rend le portail qui l'y emmène.
+     * Absente — Android, le plugin Obsidian, une fenêtre sans slot — l'en-tête
+     * reste exactement où il a toujours été, dans `.nc-main`. Le layout ne sait
+     * rien de Tauri : il ne fait que tendre son en-tête.
+     */
+    desktopTitlebar?: (controls: React.ReactNode) => React.ReactNode;
+}
+
+export default function CalendarLayout(props: CalendarLayoutProps) {
+    const {
+        currentDate,
+        viewType,
+        onViewTypeChange,
+        dayCount,
+        onSetDayCount,
+        showWeekNumbers,
+        onToggleWeekNumbers,
+        onGoPrev,
+        onGoNext,
+        onGoToday,
+        onOpenSettings,
+        onShiftDays,
+        onShiftMonths,
+        onNewEvent,
+        events,
+        calendarSources,
+        visibleDates,
+        firstDay,
+        timeFormat24h,
+        freeScroll,
+        prayerLines,
+        prayerColor,
+        sidebarVisible,
+        onToggleSidebar,
+        onEventClick,
+        onEventDrag,
+        onEventResize,
+        onSelectRange,
+        onMonthDayClick,
+        onContextMenu,
+        onToggleTask,
+        onEmptyContextMenu,
+        onDateSelect,
+        hiddenCalendars,
+        onToggleCalendar,
+        defaultCalendarId,
+        soloCalendarId,
+        onSetDefaultCalendar,
+        onShowOnly,
+        tasks,
+        today,
+        onAddTask,
+        onQuickAdd,
+        onOpenSearch,
+        onAddCalendar,
+        onRenameCalendar,
+        onEditCalendarLink,
+        extraMenuItems,
+        panelIcsFeeds,
+        onDeleteCalendar,
+        onColorChange,
+        onReorderCalendars,
+        onOpenCalendarFolder,
+        onOpenRootFolder,
+        onCalendarClick,
+        selectedCalendar,
+        panelEvents,
+        onAddPanelEvent,
+        onCloseEventsPanel,
+        onPanelEventClick,
+        secondaryTimezones,
+        onAddTimezone,
+        onRemoveTimezone,
+        allDayCollapsed,
+        onToggleAllDayCollapsed,
+        draftSlot,
+        draftColor,
+        onResizeDraft,
+        contextLine,
+        panelPreview,
+        onPanelDragTarget,
+        onPanelDrop,
+        onEventUnschedule,
+        desktopTitlebar,
+    } = props;
+
+    // â”€â”€ Events-panel slide transition â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Keep the panel mounted through its close animation: `panelOpen` drives the
+    // CSS slide/width transition, `panelMounted` controls actual mount/unmount,
+    // and the refs hold the last calendar+events so the panel still has content
+    // to render while it slides out (after selectedCalendar is already null).
+    const [panelMounted, setPanelMounted] = React.useState<boolean>(
+        !!selectedCalendar
+    );
+    const [panelOpen, setPanelOpen] = React.useState<boolean>(
+        !!selectedCalendar
+    );
+    const lastCalendarRef = React.useRef(selectedCalendar);
+    const lastEventsRef = React.useRef(panelEvents);
+    const [panelPinned, setPanelPinned] = React.useState(false);
+    React.useEffect(() => {
+        if (selectedCalendar) lastEventsRef.current = panelEvents;
+    }, [selectedCalendar, panelEvents]);
+    React.useEffect(() => {
+        if (selectedCalendar) {
+            lastCalendarRef.current = selectedCalendar;
+            setPanelMounted(true);
+            // Next frame so the enter transition runs from the closed state.
+            const id = requestAnimationFrame(() => setPanelOpen(true));
+            return () => cancelAnimationFrame(id);
+        }
+        setPanelOpen(false);
+        // Unmount only after the slide-out transition (transform is 280ms).
+        const t = window.setTimeout(() => setPanelMounted(false), 320);
+        return () => window.clearTimeout(t);
+    }, [selectedCalendar]);
+
+    const viewProps = {
+        events,
+        visibleDates,
+        firstDay,
+        timeFormat24h,
+        freeScroll,
+        prayerLines,
+        prayerColor,
+        secondaryTimezones,
+        onAddTimezone,
+        onRemoveTimezone,
+        allDayCollapsed,
+        onToggleAllDayCollapsed,
+        onEventClick,
+        onEventDrag,
+        onEventResize,
+        onSelectRange,
+        onContextMenu,
+        onToggleTask,
+        onEmptyContextMenu,
+        draftSlot,
+        draftColor,
+        onResizeDraft,
+        contextLine,
+        externalPreview: panelPreview,
+        onEventUnschedule,
+    };
+
+    const renderView = () => {
+        switch (viewType) {
+            case "day":
+                return <DayView {...viewProps} onShiftDays={onShiftDays} />;
+            case "week":
+                return <WeekView {...viewProps} onShiftDays={onShiftDays} />;
+            case "3days":
+                return (
+                    <ThreeDayView {...viewProps} onShiftDays={onShiftDays} />
+                );
+            case "days":
+                // Custom "Number of days" span: the generic multi-day grid
+                // (WeekView renders exactly visibleDates.length columns).
+                return <WeekView {...viewProps} onShiftDays={onShiftDays} />;
+            case "month":
+                return (
+                    <MonthView
+                        {...viewProps}
+                        onDayClick={onMonthDayClick}
+                        onShiftMonths={onShiftMonths}
+                    />
+                );
+            case "list":
+                return <ListView {...viewProps} />;
+            default:
+                return <WeekView {...viewProps} onShiftDays={onShiftDays} />;
+        }
+    };
+
+    // On Android the drawer follows the finger, and closing it plays the
+    // opening backwards instead of cutting to nothing.
+    //
+    // It stops listening while the events panel is over it: both are pushed
+    // back the same way, from the same edge, and a drag meant for the panel on
+    // top would otherwise move the drawer underneath it at the same time.
+    const drawerSwipe = useDrawerSwipe({
+        enabled: isAndroidRuntime() && !panelMounted,
+        isOpen: sidebarVisible,
+        onOpenChange: (open) => {
+            if (open !== sidebarVisible) onToggleSidebar();
+        },
+    });
+
+    /* Construit UNE fois, monté à UN seul endroit : le même en-tête, celui du
+       slot de fenêtre ou celui de `.nc-main`. En construire deux copies serait
+       la seule façon d'en voir deux à l'écran. */
+    const header = (
+        <CalendarHeader
+            currentDate={currentDate}
+            firstDay={firstDay}
+            onDateSelect={onDateSelect}
+            viewType={viewType}
+            onViewTypeChange={onViewTypeChange}
+            dayCount={dayCount}
+            onSetDayCount={onSetDayCount}
+            showWeekNumbers={showWeekNumbers}
+            onToggleWeekNumbers={onToggleWeekNumbers}
+            onGoPrev={onGoPrev}
+            onGoNext={onGoNext}
+            onGoToday={onGoToday}
+            onOpenSettings={onOpenSettings}
+            onOpenSearch={onOpenSearch}
+            onToggleSidebar={onToggleSidebar}
+            visibleDates={visibleDates}
+            presentation={desktopTitlebar ? "window-controls" : "default"}
+        />
+    );
+
+    return (
+        <div
+            className={`nc-layout${
+                sidebarVisible ? " nc-layout--sidebar-open" : ""
+            }${panelOpen ? " nc-layout--panel-open" : ""}`}
+        >
+            {sidebarVisible && (
+                <button
+                    type="button"
+                    className="nc-mobile-sidebar-scrim"
+                    aria-label={t("Close calendars")}
+                    onClick={drawerSwipe.requestClose}
+                />
+            )}
+            <CalendarSidebar
+                sidebarVisible={sidebarVisible}
+                currentDate={currentDate}
+                viewType={viewType}
+                onViewTypeChange={onViewTypeChange}
+                dayCount={dayCount}
+                onSetDayCount={onSetDayCount}
+                calendarSources={calendarSources}
+                firstDay={firstDay}
+                showWeekNumbers={showWeekNumbers}
+                onDateSelect={onDateSelect}
+                hiddenCalendars={hiddenCalendars}
+                onToggleCalendar={onToggleCalendar}
+                defaultCalendarId={defaultCalendarId}
+                soloCalendarId={soloCalendarId}
+                onSetDefaultCalendar={onSetDefaultCalendar}
+                onShowOnly={onShowOnly}
+                tasks={tasks}
+                today={today}
+                onEventClick={onEventClick}
+                onAddTask={onAddTask}
+                onToggleTask={onToggleTask}
+                onAddCalendar={onAddCalendar}
+                onRenameCalendar={onRenameCalendar}
+                onEditCalendarLink={onEditCalendarLink}
+                extraMenuItems={extraMenuItems}
+                onDeleteCalendar={onDeleteCalendar}
+                onColorChange={onColorChange}
+                onReorderCalendars={onReorderCalendars}
+                onOpenCalendarFolder={onOpenCalendarFolder}
+                onOpenRootFolder={onOpenRootFolder}
+                onCalendarClick={onCalendarClick}
+                selectedCalendarId={selectedCalendar?.id ?? null}
+                onToggleSidebar={onToggleSidebar}
+                onOpenSearch={onOpenSearch}
+                onOpenSettings={onOpenSettings}
+                showTopBar={!desktopTitlebar}
+            />
+            {desktopTitlebar ? desktopTitlebar(header) : null}
+            {panelMounted && (lastCalendarRef.current || selectedCalendar) && (
+                <CalendarEventsPanel
+                    calendar={(selectedCalendar || lastCalendarRef.current)!}
+                    events={
+                        selectedCalendar ? panelEvents : lastEventsRef.current
+                    }
+                    timeFormat24h={timeFormat24h}
+                    defaultCalendarId={defaultCalendarId}
+                    pinned={panelPinned}
+                    onEventClick={onPanelEventClick}
+                    onClose={onCloseEventsPanel}
+                    /* Back to where this panel was opened from. On the phone a
+                       calendar is reached through the drawer, which stays open
+                       underneath: sliding this panel off its edge uncovers the
+                       list it was picked from, rather than a bare grid. The
+                       drawer is only re-opened if something else closed it. */
+                    onBack={() => {
+                        onCloseEventsPanel();
+                        if (!sidebarVisible) onToggleSidebar();
+                    }}
+                    onTogglePinned={() => setPanelPinned((value) => !value)}
+                    onAddEvent={onAddPanelEvent}
+                    onSetDefault={onSetDefaultCalendar}
+                    onShowOnly={onShowOnly}
+                    extraMenuItems={extraMenuItems}
+                    icsFeeds={panelIcsFeeds}
+                    onRemove={onDeleteCalendar}
+                    onColorChange={onColorChange}
+                    open={panelOpen}
+                    onPanelDragTarget={onPanelDragTarget}
+                    onPanelDrop={onPanelDrop}
+                />
+            )}
+            <div className="nc-main">
+                {desktopTitlebar ? null : header}
+                <div className="nc-month-title">
+                    {formatMonthTitle(currentDate)}
+                </div>
+                <div className="nc-content">{renderView()}</div>
+            </div>
+            <div id="nc-android-overlay-root" />
+            <TooltipLayer />
+            <button
+                type="button"
+                className="nc-mobile-new-event"
+                aria-label={t("Create a new event")}
+                data-nc-tooltip={t("New event")}
+                onClick={onNewEvent}
+            >
+                <PlusIcon size={24} />
+            </button>
+        </div>
+    );
+}

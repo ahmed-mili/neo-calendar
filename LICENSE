@@ -1,0 +1,57 @@
+MIT License
+
+Copyright (c) 2026 Ahmed Mili
+
+Neo Calendar began life as a fork of Obsidian Full Calendar, and its
+vault-facing event format is kept compatible with it. Every source file has
+since been rewritten, but portions of this software were originally derived
+from that work:
+
+Copyright (c) 2022 Davis Haupt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Third-party code bundled in this repository:
+
+- vendor/ical.js.d.ts — TypeScript declarations for ical.js.
+  Copyright (c) 2019 EteSync Authors. Licensed under the MPL-2.0.
+
+Fonts bundled in the published applications:
+
+The desktop installer and the Android package both embed webfont files built
+from the following families, each licensed under the SIL Open Font License 1.1,
+which allows redistribution provided this notice travels with them:
+
+- Geist and Geist Mono — Copyright (c) Vercel.
+- Inter — Copyright (c) The Inter Project Authors.
+- JetBrains Mono — Copyright (c) JetBrains s.r.o.
+
+The full text of the SIL Open Font License 1.1 is available at
+https://openfontlicense.org.
+
+Photographs bundled as wallpapers:
+
+The theme wallpapers under `apps/windows/public/themes/` are royalty-free
+photographs obtained from free stock photography services such as Unsplash and
+Pexels, and are redistributed here under those services' licenses, which permit
+free use including in commercial work and require no attribution. They are
+included as application themes, not offered as a downloadable photo collection.
+They are not covered by the MIT license above, which applies to the software.

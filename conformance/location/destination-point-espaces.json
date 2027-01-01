@@ -1,0 +1,12 @@
+{
+  "name": "coordonnees avec espaces",
+  "fn": "location.destination",
+  "input": {
+    "location": "",
+    "geo": "46.12 , 3.46"
+  },
+  "expected": {
+    "kind": "point",
+    "value": "46.12,3.46"
+  }
+}

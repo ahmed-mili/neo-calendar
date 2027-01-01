@@ -1,0 +1,13 @@
+{
+  "name": "un point : aucune installee",
+  "fn": "location.apps",
+  "input": {
+    "destination": {
+      "kind": "point",
+      "value": "46.12,3.46"
+    },
+    "native": true,
+    "installed": []
+  },
+  "expected": []
+}

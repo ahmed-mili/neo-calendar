@@ -1,0 +1,4942 @@
+:root {
+    --nc-mobile-safe-top: env(safe-area-inset-top, 0px);
+    --nc-mobile-safe-right: env(safe-area-inset-right, 0px);
+    --nc-mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --nc-mobile-safe-left: env(safe-area-inset-left, 0px);
+    --nc-mobile-touch-size: 48px;
+    --nc-mobile-fab-size: 56px;
+}
+
+html.nc-platform-android,
+body.nc-platform-android,
+body.nc-platform-android #root {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body.nc-platform-android {
+    padding: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+}
+
+body.nc-platform-android #root,
+body.nc-platform-android .nc-desktop,
+body.nc-platform-android .nc-desktop--calendar,
+body.nc-platform-android .nc-desktop-calendar {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+}
+
+body.nc-platform-android button,
+body.nc-platform-android [role="button"],
+body.nc-platform-android input,
+body.nc-platform-android select,
+body.nc-platform-android textarea {
+    font-size: 16px;
+}
+
+body.nc-platform-android button,
+body.nc-platform-android [role="button"] {
+    touch-action: manipulation;
+}
+
+/*
+ * A focus ring says "this is where the keys go" — which a text field already
+ * says, with a blinking caret, better than a rectangle can. Ringing them too
+ * drew an accent-coloured box around every field the moment it was tapped,
+ * most visibly around the event title, where Notion shows nothing at all.
+ * Controls that have no caret keep the ring.
+ */
+body.nc-platform-android :focus-visible {
+    outline: 2px solid var(--nc-accent, var(--interactive-accent));
+    outline-offset: 2px;
+}
+
+body.nc-platform-android input[type="text"]:focus-visible,
+body.nc-platform-android input[type="search"]:focus-visible,
+body.nc-platform-android input[type="number"]:focus-visible,
+body.nc-platform-android input:not([type]):focus-visible,
+body.nc-platform-android textarea:focus-visible,
+body.nc-platform-android [contenteditable]:focus-visible {
+    outline: none;
+}
+
+/* Since the caret is now the whole of the focus indication, it carries the
+   accent — one blinking bar in the app's own colour, everywhere. */
+body.nc-platform-android input,
+body.nc-platform-android textarea,
+body.nc-platform-android [contenteditable] {
+    caret-color: var(--nc-accent, var(--interactive-accent));
+}
+
+/* â”€â”€ Folder onboarding â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+body.nc-platform-android .nc-desktop:not(.nc-desktop--calendar) {
+    min-width: 0;
+    place-items: center;
+    padding: max(20px, var(--nc-mobile-safe-top))
+        max(16px, var(--nc-mobile-safe-right))
+        max(20px, var(--nc-mobile-safe-bottom))
+        max(16px, var(--nc-mobile-safe-left));
+}
+
+body.nc-platform-android .nc-welcome {
+    width: min(100%, 430px);
+    padding: 28px 24px 24px;
+    border-radius: 24px;
+}
+
+body.nc-platform-android .nc-welcome__mark {
+    width: 62px;
+    height: 62px;
+    margin-bottom: 22px;
+}
+
+body.nc-platform-android .nc-welcome h1 {
+    font-size: clamp(32px, 9vw, 42px);
+}
+
+body.nc-platform-android .nc-welcome__description {
+    max-width: none;
+    margin: 14px 0 22px;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+body.nc-platform-android .nc-folder-button {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 15px;
+}
+
+body.nc-platform-android .nc-welcome__error {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* â”€â”€ Calendar shell and app bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+body.nc-platform-android .nc-desktop--calendar {
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+}
+
+body.nc-platform-android .nc-layout {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+body.nc-platform-android .nc-main {
+    min-width: 0;
+    min-height: 0;
+}
+
+body.nc-platform-android .nc-header {
+    z-index: 70;
+    height: 56px;
+    min-height: 56px;
+    padding: 4px 6px;
+    gap: 2px;
+    border-bottom-color: color-mix(
+        in srgb,
+        var(--nc-border, var(--background-modifier-border)) 72%,
+        transparent
+    );
+    background: color-mix(
+        in srgb,
+        var(--nc-bg-primary, var(--background-primary)) 94%,
+        transparent
+    );
+    backdrop-filter: blur(18px) saturate(1.12);
+    -webkit-backdrop-filter: blur(18px) saturate(1.12);
+}
+
+body.nc-platform-android .nc-header-left {
+    flex: 0 0 auto;
+    gap: 0;
+}
+
+body.nc-platform-android .nc-header-right {
+    min-width: 0;
+    flex: 1;
+    justify-content: flex-end;
+    gap: 2px;
+}
+
+body.nc-platform-android .nc-header-nav {
+    gap: 0;
+}
+
+body.nc-platform-android .nc-btn-icon {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 12px;
+}
+
+body.nc-platform-android .nc-btn-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+body.nc-platform-android .nc-view-dropdown-btn,
+body.nc-platform-android .nc-btn-today {
+    height: 42px;
+    min-height: 42px;
+    padding: 0 11px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+body.nc-platform-android .nc-view-dropdown-btn {
+    max-width: 108px;
+}
+
+body.nc-platform-android .nc-view-dropdown-btn > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.nc-platform-android .nc-month-title {
+    min-height: 50px;
+    margin: 0;
+    padding: 11px 12px 8px;
+    border-bottom: 1px solid color-mix(
+        in srgb,
+        var(--nc-border, var(--background-modifier-border)) 55%,
+        transparent
+    );
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+}
+
+/* The desktop flyout opens to the left. On a phone it becomes one contained,
+   vertically scrollable sheet so neither submenu can leave the viewport. */
+body.nc-platform-android .nc-view-dropdown-menu {
+    position: fixed;
+    top: 62px;
+    right: max(8px, var(--nc-mobile-safe-right));
+    left: max(8px, var(--nc-mobile-safe-left));
+    width: auto;
+    max-height: min(74dvh, 560px);
+    padding: 7px;
+    overflow-y: auto;
+    border-radius: 16px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.48);
+}
+
+body.nc-platform-android .nc-view-dropdown-item {
+    min-height: 46px;
+    padding: 10px 12px 10px 8px;
+    border-radius: 11px;
+    font-size: 15px;
+}
+
+body.nc-platform-android .nc-view-submenu-anchor {
+    display: block;
+}
+
+body.nc-platform-android .nc-view-submenu {
+    position: static;
+    width: 100%;
+    margin: 2px 0 6px;
+    padding: 5px 5px 5px 14px;
+    border: 0;
+    border-left: 2px solid color-mix(
+        in srgb,
+        var(--nc-accent, var(--interactive-accent)) 42%,
+        transparent
+    );
+    border-radius: 0 12px 12px 0;
+    box-shadow: none;
+    background: color-mix(
+        in srgb,
+        var(--nc-bg-secondary, var(--background-secondary)) 76%,
+        transparent
+    ) !important;
+}
+
+body.nc-platform-android .nc-view-other-input {
+    width: 100%;
+    min-height: 46px;
+    font-size: 16px;
+}
+
+/* â”€â”€ Drawer and primary action â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+body.nc-platform-android .nc-mobile-sidebar-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 55;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: rgba(3, 4, 12, 0.54) !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+body.nc-platform-android .nc-sidebar:not(.nc-sidebar-collapsed) {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    width: min(340px, 88vw);
+    min-width: 0;
+    padding-left: var(--nc-mobile-safe-left);
+    border-right: 1px solid var(--nc-border);
+    border-radius: 0 22px 22px 0;
+    background: color-mix(
+        in srgb,
+        var(--background-secondary) 97%,
+        transparent
+    );
+    box-shadow: 18px 0 54px rgba(0, 0, 0, 0.48);
+    /* The opening animation is declared once, with the drag that shares its
+       timing — see NEO ANDROID DRAWER GESTURE V10 below. A second declaration
+       here was simply losing to it. */
+}
+
+body.nc-platform-android .nc-sidebar-top-bar {
+    min-height: 56px;
+    padding: 6px 10px;
+}
+
+body.nc-platform-android .nc-sidebar-top-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+}
+
+body.nc-platform-android .nc-sidebar-section,
+body.nc-platform-android .nc-mini-calendar {
+    padding: 10px;
+}
+
+body.nc-platform-android .nc-calendar-item,
+body.nc-platform-android .nc-sidebar-title-row {
+    min-height: 44px;
+    border-radius: 10px;
+}
+
+body.nc-platform-android .nc-mobile-new-event {
+    position: absolute;
+    right: max(18px, calc(var(--nc-mobile-safe-right) + 14px));
+    bottom: max(18px, calc(var(--nc-mobile-safe-bottom) + 14px));
+    z-index: 45;
+    width: var(--nc-mobile-fab-size);
+    height: var(--nc-mobile-fab-size);
+    min-width: var(--nc-mobile-fab-size);
+    min-height: var(--nc-mobile-fab-size);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    color: var(--nc-accent-text, #fff);
+    background: var(--nc-accent, var(--interactive-accent)) !important;
+    box-shadow: 0 12px 28px color-mix(
+            in srgb,
+            var(--nc-accent, var(--interactive-accent)) 30%,
+            transparent
+        ),
+        0 5px 14px rgba(0, 0, 0, 0.34) !important;
+}
+
+body.nc-platform-android .nc-mobile-new-event:active {
+    transform: scale(0.94);
+}
+
+/* â”€â”€ Time grid tuned for a 6â€“7 inch portrait display â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+body.nc-platform-android .nc-timegrid-header {
+    min-height: 58px;
+    padding: 7px 2px 6px;
+}
+
+body.nc-platform-android .nc-timegrid-header-day,
+body.nc-platform-android .nc-timegrid-header-date {
+    font-size: 12px;
+}
+
+body.nc-platform-android .nc-timegrid-header-date {
+    min-width: 24px;
+    height: 24px;
+}
+
+body.nc-platform-android .nc-timegrid-hour-label {
+    right: 8px;
+    font-size: 10px;
+}
+
+body.nc-platform-android .nc-event-block {
+    min-width: 0;
+    padding: 4px 5px;
+    padding-left: calc(var(--nc-event-accent-width) + 5px);
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+body.nc-platform-android .nc-event-title,
+body.nc-platform-android .nc-event-time {
+    font-size: 11px;
+}
+
+body.nc-platform-android .nc-main-scroller {
+    overscroll-behavior: contain;
+    scroll-behavior: auto;
+}
+
+/* â”€â”€ Event editor as a native-feeling bottom sheet â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+/* ── Le bloc date/heure, resserré ────────────────────────────
+ *
+ * La ligne des heures étalait « 16:00 → 16:30 30 min » sur toute la largeur du
+ * panneau, l'icône flottait un cran trop à droite et deux crans trop bas par
+ * rapport aux autres, et la date en dessous était séparée par un blanc qui ne
+ * disait rien. Les trois se tiennent maintenant : les mêmes éléments, dans le
+ * même ordre, simplement rapprochés — sans se toucher.
+ */
+body.nc-platform-android .nc-panel-row-icon {
+    width: 22px;
+    margin-top: 1px;
+}
+
+body.nc-platform-android .nc-panel-datetime {
+    column-gap: 6px;
+}
+
+body.nc-platform-android .nc-panel-time-input {
+    padding: 1px 2px;
+    margin: -1px -2px;
+    font-size: 14px;
+}
+
+body.nc-platform-android .nc-panel-duration {
+    margin-left: 4px;
+    font-size: 12.5px;
+}
+
+body.nc-platform-android .nc-panel-row-content {
+    gap: 2px;
+}
+
+body.nc-platform-android .nc-panel-datetime-end-time {
+    gap: 4px;
+}
+
+/* ── Le type, sous le titre ──────────────────────────────────
+   Trois pastilles pleine chair : c'est la première chose que dit la fiche. */
+body.nc-platform-android .nc-panel-row-kind {
+    padding-top: 4px;
+    padding-bottom: 10px;
+}
+
+body.nc-platform-android .nc-panel-row-kind .nc-type-pill {
+    min-height: 34px;
+    padding: 6px 16px;
+    font-size: 13.5px;
+}
+
+/* Interrupteur et ligne de répétition, à la taille du pouce. */
+body.nc-platform-android .nc-switch {
+    width: 50px;
+    height: 30px;
+}
+
+body.nc-platform-android .nc-switch-knob {
+    width: 22px;
+    height: 22px;
+}
+
+body.nc-platform-android .nc-switch.nc-switch-on .nc-switch-knob {
+    transform: translate(20px, -50%);
+}
+
+body.nc-platform-android .nc-panel-row-repeat .nc-repeat-trigger,
+body.nc-platform-android .nc-panel-row-allday .nc-panel-row-label {
+    font-size: 14px;
+}
+
+/* Le dialogue de choix reprend la matière et la géométrie des menus du PC
+   (`.nc-cal-menu`) : la même surface flottante, le même verre, des lignes
+   serrées aux coins courts — pas une dalle opaque aux grandes lignes. */
+body.nc-platform-android .nc-choice-dialog {
+    width: min(300px, 100%);
+    padding: 6px 4px 4px;
+    gap: 1px;
+    border: 1px solid var(--background-modifier-border) !important;
+    border-radius: 12px;
+    background: var(--nc-float-surface) !important;
+    background-image: none !important;
+    backdrop-filter: blur(28px) saturate(118%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(118%) !important;
+    box-shadow: 0 14px 28px -6px rgba(0, 0, 0, 0.4),
+        0 2px 6px -1px rgba(0, 0, 0, 0.22) !important;
+}
+
+body.nc-platform-android .nc-choice-dialog__title {
+    margin: 4px 0 6px;
+    padding: 0 10px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+body.nc-platform-android .nc-choice-dialog__options {
+    gap: 1px;
+}
+
+body.nc-platform-android .nc-choice-option {
+    min-height: 40px;
+    padding: 7px 10px;
+    gap: 10px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+body.nc-platform-android .nc-choice-option__note {
+    font-size: 12px;
+}
+
+body.nc-platform-android .nc-choice-option__check {
+    width: 16px;
+    height: 16px;
+}
+
+body.nc-platform-android .nc-choice-option:hover,
+body.nc-platform-android .nc-choice-option:active {
+    background: var(--nc-hover-tint);
+}
+
+body.nc-platform-android .nc-choice-option--static:hover,
+body.nc-platform-android .nc-choice-option--static:active {
+    background: transparent;
+}
+
+body.nc-platform-android .nc-choice-dialog .nc-cal-menu-delay {
+    padding: 2px 10px 6px;
+}
+
+body.nc-platform-android .nc-choice-option input[type="radio"] {
+    width: 20px;
+    height: 20px;
+}
+
+/* ── The repeat, sized for a finger ──────────────────────────
+   The block was drawn for a mouse: 12px words to press, 13px radios to hit and
+   fields half the height of everything else on this sheet. Same layout, same
+   order — every target simply grows to what a thumb needs. */
+
+body.nc-platform-android .nc-recur-summary {
+    font-size: 14px;
+}
+body.nc-platform-android .nc-recur-custom {
+    gap: 14px;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+body.nc-platform-android .nc-recur-interval,
+body.nc-platform-android .nc-recur-end {
+    font-size: 14px;
+}
+
+body.nc-platform-android .nc-recur-end label {
+    min-height: 38px;
+    gap: 10px;
+}
+
+body.nc-platform-android .nc-recur-end input[type="radio"] {
+    width: 20px;
+    height: 20px;
+}
+
+body.nc-platform-android .nc-recur-num,
+body.nc-platform-android .nc-panel-date-trigger {
+    height: 36px;
+    font-size: 14px;
+}
+
+body.nc-platform-android .nc-recur-num {
+    width: 60px;
+}
+
+/* The question asked on the way out of one day of a series. A phone gets the
+   dialog wide, its choices tall, and its two answers where a thumb is. */
+/*
+ * Opaque, et sur un voile plus clair.
+ *
+ * `--nc-bg-secondary` est laissé VIDE sur cette plateforme, exprès : c'est ce
+ * qui laisse le fond d'écran traverser les surfaces qui le doivent. Nommer la
+ * variable ici ne peignait donc rien du tout — le dialogue était transparent,
+ * et on lisait la grille et la feuille d'événement au travers de la question
+ * qu'il posait. C'est la variable Obsidian qu'il faut nommer, comme le fait
+ * déjà tout ce qui doit couvrir sur ce téléphone.
+ *
+ * Le voile derrière, lui, s'ajoutait à celui de la feuille et à celui du
+ * tiroir : trois noirs empilés pour une question. Il s'allège d'autant.
+ */
+body.nc-platform-android .nc-scope-overlay {
+    background: rgba(0, 0, 0, 0.32);
+}
+
+body.nc-platform-android .nc-scope-dialog {
+    width: min(420px, 100%);
+    padding: 22px;
+    border-radius: 22px;
+    background: var(--background-secondary, #1a1d29) !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55) !important;
+}
+
+body.nc-platform-android .nc-scope-title {
+    font-size: 17px;
+}
+
+body.nc-platform-android .nc-scope-choice {
+    min-height: 48px;
+    font-size: 15px;
+}
+
+body.nc-platform-android .nc-scope-choice input[type="radio"] {
+    width: 20px;
+    height: 20px;
+}
+
+body.nc-platform-android .nc-scope-btn {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 15px;
+}
+
+body.nc-platform-android .nc-event-popup {
+    left: max(8px, var(--nc-mobile-safe-left)) !important;
+    right: max(8px, var(--nc-mobile-safe-right)) !important;
+    top: auto !important;
+    bottom: max(0px, var(--nc-mobile-safe-bottom)) !important;
+    width: auto !important;
+    max-width: none !important;
+
+    /* Laid out at the taller of its two anchors and pushed down to the other,
+       so both are the same box at two translations: a height that changed
+       mid-gesture would relayout the sheet on every frame, and no amount of
+       easing hides that. */
+    height: min(92dvh, 780px);
+    max-height: none;
+
+    border-radius: 24px 24px 0 0;
+    transform-origin: bottom center !important;
+
+    /*
+     * The grab handle drawn on the header is now a real one: useSheetDrag
+     * writes this offset frame by frame while a finger holds the sheet, and
+     * hands it to a transition to settle. Resting value is 0 — the sheet sits
+     * where it is laid out.
+     */
+    /*
+     * Le dernier recours est hors écran, et c'est là tout ce qu'il décide.
+     *
+     * Il ne sert qu'à un seul instant : entre l'insertion du nœud et la
+     * première écriture de `--nc-sheet-offset` par useSheetDrag. Ensuite la
+     * feuille porte toujours l'une des deux variables — le nettoyage de l'effet
+     * laisse même la sienne en place exprès, pour qu'une feuille qui s'en va ne
+     * se remette pas à bouger. Cet instant-là, c'est l'arrivée : la réponse
+     * juste est donc « pas encore entrée ».
+     *
+     * Elle avait valu `0px` (plein écran) : la feuille bondissait ouverte.
+     * Elle a ensuite valu l'ancre de repos, 39 % ou 50 % de la hauteur, ce qui
+     * paraissait prudent mais ne l'était pas : lire la géométrie de n'importe
+     * quel élément fige la valeur calculée du `transform` de celle-ci, et le
+     * premier à le faire est un effet de mise en page de `TimeGrid` — enfant,
+     * donc exécuté AVANT celui de la feuille. La transition d'ouverture partait
+     * de ce repli et DESCENDAIT vers son ancre. Relevé image par image sur le
+     * brouillon Android, 780 px de haut : 304 px, 369, 436… et 570 px à
+     * l'arrivée. C'est l'ouverture « qui monte trop haut puis se remet en
+     * place », signalée trois fois — une @keyframes le 2026-09-05, le focus
+     * automatique de la WebView, puis ce repli le 2026-09-07.
+     *
+     * Les deux autres déclarations de cette variable plus bas disent la même
+     * chose, pour la même raison. Ne pas y remettre une fraction de hauteur.
+     */
+    --nc-sheet-rest-fallback: 100%;
+    transform: translate3d(
+        0,
+        var(
+            --nc-sheet-offset,
+            var(--nc-sheet-rest-offset, var(--nc-sheet-rest-fallback))
+        ),
+        0
+    ) !important;
+    transition: transform 300ms cubic-bezier(0.05, 0.7, 0.1, 1);
+    will-change: transform;
+}
+
+/* While a finger is down the sheet must sit exactly where the finger is; a
+   transition would drag it along a step behind. */
+body.nc-sheet-dragging.nc-platform-android .nc-event-popup {
+    transition: none !important;
+}
+
+body.nc-platform-android .nc-panel-header {
+    position: relative;
+    min-height: 54px;
+    padding: 16px 12px 5px;
+    cursor: default;
+    /* The header is the grab area, so it must not scroll the body under it or
+       hand the gesture to the browser's own pull-to-refresh. */
+    touch-action: none;
+}
+
+/* La poignee est devenue un vrai bouton, dessine dans le header : ce trait
+   peint en ::before n'avait rien a dire de plus et se serait superpose a lui. */
+
+/*
+ * La barre en haut de la feuille.
+ *
+ * Elle dit ou la feuille se tient — chevron vers le haut quand elle ne peut que
+ * grandir, vers le bas quand elle occupe l'ecran, trait entre les deux — et une
+ * pression la deplace d'un cran. La zone de contact fait toute la largeur utile
+ * du header, parce qu'on vise ce trait au pouce sans regarder.
+ */
+body.nc-platform-android .nc-sheet-handle {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 0 0 12px 12px;
+    background: transparent;
+    color: color-mix(
+        in srgb,
+        var(--nc-text-faint, var(--text-faint)) 72%,
+        transparent
+    );
+    cursor: pointer;
+    transform: translateX(-50%);
+    /* Le geste de glissement lui appartient aussi (isDragHandleTarget la nomme
+       explicitement) : sans cela le navigateur prendrait le mouvement pour un
+       defilement avant que la feuille ne l'ait vu. */
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.nc-platform-android .nc-sheet-handle:active {
+    color: var(--nc-text-secondary, var(--text-muted));
+}
+
+/* Le trait est plus discret que les chevrons : c'est l'etat de repos, pas une
+   invitation. */
+body.nc-platform-android .nc-sheet-handle--bar svg {
+    opacity: 0.72;
+}
+
+/*
+ * Assez grand pour qu'on le vise sans regarder.
+ *
+ * La croix faisait 38 px avec une marque de 16 dedans, dans le coin d'une
+ * feuille tenue a bout de bras. Une grande boite autour d'une petite marque ne
+ * sert a rien : on vise ce qu'on voit, donc les deux grandissent ensemble.
+ */
+/* L'ecran de recurrence commence sous la barre d'etat.
+   Il couvre tout, y compris ce que le systeme dessine en haut : sans cette
+   marge, son titre se superposait a l'heure et a la batterie. */
+body.nc-platform-android .nc-recur-screen-header {
+    padding-top: calc(12px + var(--nc-mobile-safe-top, 0px));
+}
+
+body.nc-platform-android .nc-recur-screen-body {
+    padding-bottom: calc(24px + var(--nc-mobile-safe-bottom, 0px));
+}
+
+body.nc-platform-android .nc-panel-icon-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+}
+
+body.nc-platform-android .nc-panel-header .nc-panel-icon-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+/*
+ * Les deux couleurs d'un panneau qui recouvre le calendrier.
+ *
+ * Celle du drawer, d'abord — c'est la surface que tout ce qui s'ouvre depuis
+ * lui doit reprendre, sinon le meme geste mene a deux ecrans differents. Elle
+ * est ecrite comme un cran sous la surface du theme plutot qu'en la nommant :
+ * le drawer lit `--background-secondary` DANS le calendrier, ou la classe de
+ * theme l'emporte, tandis que les parametres sont portales au <body>, ou c'est
+ * la valeur generee par App.tsx qui gagne — plus claire. Une derivation, elle,
+ * donne le meme resultat des deux cotes.
+ *
+ * Puis ce qui se pose DESSUS, plus sombre encore, comme dans les reglages
+ * d'Obsidian : la page est le fond, les cartes s'y enfoncent. L'ecart entre
+ * les deux est celui qui existait avant, la page ayant simplement baisse d'un
+ * cran avec le reste.
+ */
+body.nc-platform-android {
+    --nc-android-panel-surface: color-mix(
+        in srgb,
+        var(--background-primary) 80%,
+        #000000 20%
+    );
+    --nc-android-panel-sunken: color-mix(
+        in srgb,
+        var(--background-primary) 62%,
+        #000000 38%
+    );
+}
+
+body.nc-platform-android .nc-panel-body {
+    padding-bottom: max(18px, calc(var(--nc-mobile-safe-bottom) + 12px));
+}
+
+body.nc-platform-android .nc-panel-row {
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+/* Le conteneur des liens n'a pas de marge propre.
+   Il porte une ligne de panneau comme les autres, qui prend deja les siennes
+   juste au-dessus ; les 2px 8px que le bureau pose sur le conteneur venaient
+   s'y ajouter. Mesure sur l'emulateur : l'icone d'« Ajouter des liens et des
+   fichiers » a 36 px, celle de toutes les autres lignes a 28 px — une seule
+   ligne de la feuille desalignee, et c'est celle-la. */
+body.nc-platform-android .nc-links-attachments {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/*
+ * The title of an event is a title, not a form field.
+ *
+ * On the desktop it keeps Notion's three states — flat, outlined on hover,
+ * filled on focus — because that is what Notion does with a mouse. There is no
+ * hover on a phone, so all that survived of those three states was the focused
+ * one: a filled slab with a document icon and the WebView's blue focus ring
+ * around the input, sitting where Notion shows nothing at all. Here the title
+ * is bare text with a blue caret, at the size a title is written in, and the
+ * draft sheet already did exactly this — this is the same treatment, moved up
+ * so every event panel gets it.
+ */
+body.nc-platform-android .nc-panel-title-row {
+    box-sizing: border-box;
+    min-height: 62px;
+    margin: 0;
+    padding: 8px 20px 10px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.nc-platform-android .nc-panel-title-row:hover,
+body.nc-platform-android .nc-panel-title-row:focus-within {
+    border-color: transparent;
+    background: transparent;
+}
+
+body.nc-platform-android .nc-panel-title-icon {
+    display: none;
+}
+
+body.nc-platform-android .nc-panel-title-row .nc-panel-title-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
+
+    /* The blinking bar is the system's own — it only had to be told which
+       colour to blink in. There is no CSS control over its thickness: it
+       follows the text, which is why the title is set this large. */
+    caret-color: var(--nc-accent, var(--interactive-accent));
+
+    font-size: 25px;
+    font-weight: 650;
+    line-height: 1.2;
+}
+
+body.nc-platform-android
+    .nc-panel-title-row
+    .nc-panel-title-input::placeholder {
+    color: var(--nc-text-faint, var(--text-faint));
+    font-weight: 650;
+    opacity: 1;
+}
+
+body.nc-platform-android .nc-panel-text-input,
+body.nc-platform-android .nc-panel-select,
+body.nc-platform-android .nc-panel-time-input,
+body.nc-platform-android .nc-panel-date-btn,
+body.nc-platform-android .nc-panel-date-trigger {
+    min-height: 44px;
+    font-size: 16px;
+}
+
+/* The description editor keeps the plain 15px of a note and no 44px floor: its
+   height follows the text, line by line. */
+body.nc-platform-android .nc-desc-editor {
+    font-size: 15px;
+}
+
+body.nc-platform-android .nc-context-menu {
+    right: 10px !important;
+    left: 10px !important;
+    width: auto;
+    min-width: 0;
+    max-height: 72dvh;
+    overflow-y: auto;
+    border-radius: 18px;
+}
+
+body.nc-platform-android .nc-context-menu-item,
+body.nc-platform-android .nc-panel-menu-item {
+    min-height: 46px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    font-size: 15px;
+}
+
+/* Le menu prend la largeur de ce qu'il dit. A 15 px, « Supprimer la tache » ne
+   tenait pas dans les 160 px minimum et se pliait en deux ; un menu se lit d'un
+   coup d'oeil. */
+body.nc-platform-android .nc-panel-menu {
+    width: max-content;
+    max-width: min(88vw, 320px);
+}
+
+/*
+ * NE JAMAIS remettre une `animation: … nc-android-sheet-in` (ou tout autre
+ * @keyframes) sur `.nc-event-popup`.
+ *
+ * useSheetDrag.ts ouvre déjà le panneau lui-même : `--nc-sheet-offset` part
+ * de la hauteur du panneau (hors écran) puis glisse vers l'ancre visée via la
+ * `transition: transform` de la règle plus haut. Une @keyframes séparée sur
+ * le même élément lit `var(--nc-sheet-offset, …)` dans son `to` — mais cette
+ * variable n'est PAS encore écrite quand l'animation démarre (elle démarre à
+ * l'insertion DOM, avant que useLayoutEffect ne tourne), donc elle retombe
+ * sur son fallback 0px, c'est-à-dire « plein écran ». Le panneau montait donc
+ * toujours à fond, quelle que soit l'ancre (demi-écran pour un brouillon
+ * comprises), puis retombait d'un coup sur la vraie valeur une fois les
+ * 300 ms de l'animation écoulées — l'ouverture « qui monte trop haut et
+ * redescend de force » signalée le 2026-09-05. Cassé une première fois avec
+ * `nc-android-sheet-in`, ne pas recommencer avec un autre nom.
+ */
+
+/* â”€â”€ Settings and confirmation surfaces â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+body.nc-platform-android .nc-settings-backdrop {
+    place-items: stretch;
+    padding: 0;
+}
+
+/*
+ * On a phone the settings are a solid surface, not glass.
+ *
+ * Letting the wallpaper through meant the same picture had to come out at the
+ * same density under the settings as under the grid — two different stacks of
+ * veils and filters over the same image, which never quite matched and showed
+ * it the moment the surface slid off and the two sat side by side. There is
+ * nothing to match if there is nothing behind: the settings take the drawer's
+ * own colour, the panel they are opened from, and stop there.
+ *
+ * It costs nothing to paint and nothing to blend, so the surface has no reason
+ * left to shift while it moves.
+ */
+body.nc-platform-android .nc-settings-backdrop {
+    /*
+     * The page is the theme's own surface, and the cards sit BELOW it.
+     *
+     * Measured off Obsidian, whose settings this follows: page #1e1e2e, cards
+     * #181825 — the cards are darker than what they sit on, not lighter. Going
+     * the other way, as this did, is what made the screen read as one flat
+     * slab whichever way the mix was tuned.
+     */
+    background: var(--nc-android-panel-surface) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.nc-platform-android .nc-settings-backdrop > .nc-settings {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/*
+ * Cards, and something for them to sit on.
+ *
+ * With the wallpaper gone the blocks kept a translucent fill, which over a flat
+ * surface resolved to very nearly that same surface: the whole screen came out
+ * one colour and the blocks stopped reading as blocks at all. They are lifted
+ * off the background instead — the page stays the darker of the two, the cards
+ * are plainly lighter, and the separation is carried by that difference rather
+ * than by an outline drawn around each one.
+ */
+body.nc-platform-android .nc-set-group__rows {
+    /*
+     * Rows are parted by the page showing through, not by a drawn line — and
+     * the group still reads as one block because only its ends are rounded.
+     *
+     * Rounding every row turned the block into a string of capsules; rounding
+     * none of them and butting them together lost the parting altogether. The
+     * shape belongs to the group, the gap to the rows.
+     */
+    display: grid !important;
+    gap: 2px !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Nothing to draw between the rows: the gap already shows the page. */
+body.nc-platform-android .nc-set-group__rows > * + *::before {
+    display: none !important;
+}
+
+body.nc-platform-android .nc-set-group__rows > * {
+    /*
+     * Square is never quite square.
+     *
+     * A row in the middle of a group looks unrounded at a glance, and that is
+     * the point — but its corners are eased just enough not to come to a point.
+     * Truly sharp corners read as a mistake next to the rounded ends above and
+     * below them.
+     */
+    border-radius: 4px !important;
+    background: var(--nc-android-panel-sunken) !important;
+}
+
+/* The ends of the group carry its shape; everything between them stays square. */
+body.nc-platform-android .nc-set-group__rows > *:first-child {
+    border-radius: 14px 14px 4px 4px !important;
+}
+
+body.nc-platform-android .nc-set-group__rows > *:last-child {
+    border-radius: 4px 4px 14px 14px !important;
+}
+
+body.nc-platform-android .nc-set-group__rows > *:only-child {
+    border-radius: 14px !important;
+}
+
+/* The header sits on the page, not on a card, so it reads as its own band. */
+body.nc-platform-android .nc-settings__header {
+    border-bottom-color: color-mix(
+        in srgb,
+        var(--background-modifier-border) 40%,
+        transparent
+    ) !important;
+}
+
+body.nc-platform-android .nc-settings {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+body.nc-platform-android .nc-settings__header {
+    min-height: 58px;
+    padding: 7px 8px 7px 16px;
+}
+
+body.nc-platform-android .nc-settings__back {
+    width: 44px;
+    height: 44px;
+}
+
+body.nc-platform-android .nc-settings__page {
+    padding: 18px 16px max(28px, calc(var(--nc-mobile-safe-bottom) + 18px));
+}
+
+body.nc-platform-android .nc-settings__calendar-item {
+    border-radius: 0;
+}
+
+body.nc-platform-android .nc-add-calendar-backdrop,
+body.nc-platform-android .nc-confirm-backdrop {
+    place-items: end stretch;
+    padding: 0;
+}
+
+body.nc-platform-android .nc-add-calendar-dialog,
+body.nc-platform-android .nc-confirm-dialog {
+    width: 100%;
+    max-width: none;
+    max-height: 88dvh;
+    overflow-y: auto;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: max(20px, calc(var(--nc-mobile-safe-bottom) + 14px));
+}
+
+body.nc-platform-android .nc-add-calendar-dialog__footer,
+body.nc-platform-android .nc-confirm-dialog footer {
+    gap: 10px;
+}
+
+body.nc-platform-android .nc-add-calendar-dialog__footer button,
+body.nc-platform-android .nc-confirm-dialog footer button {
+    min-height: 48px;
+    flex: 1;
+}
+
+/* â”€â”€ Narrow portrait phones â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+@media (max-width: 390px) {
+    body.nc-platform-android .nc-header {
+        padding-inline: 2px;
+    }
+
+    body.nc-platform-android .nc-btn-icon {
+        width: 42px;
+        min-width: 42px;
+    }
+
+    body.nc-platform-android .nc-view-dropdown-btn,
+    body.nc-platform-android .nc-btn-today {
+        padding-inline: 7px;
+    }
+
+    body.nc-platform-android .nc-view-dropdown-btn {
+        max-width: 86px;
+    }
+
+    body.nc-platform-android .nc-month-title {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 340px) {
+    body.nc-platform-android .nc-btn-settings {
+        display: none;
+    }
+}
+
+/* â”€â”€ Landscape phones: editor/settings use the available width â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+@media (orientation: landscape) and (max-height: 600px) {
+    body.nc-platform-android .nc-header {
+        height: 50px;
+        min-height: 50px;
+    }
+
+    body.nc-platform-android .nc-month-title {
+        min-height: 42px;
+        padding-block: 7px 5px;
+        font-size: 18px;
+    }
+
+    body.nc-platform-android .nc-event-popup {
+        top: 8px !important;
+        right: max(8px, var(--nc-mobile-safe-right)) !important;
+        bottom: 8px !important;
+        left: auto !important;
+        width: min(480px, 64vw) !important;
+        max-height: none;
+        border-radius: 22px;
+        transform-origin: right center !important;
+    }
+
+    body.nc-platform-android .nc-mobile-new-event {
+        right: max(14px, calc(var(--nc-mobile-safe-right) + 10px));
+        bottom: max(12px, calc(var(--nc-mobile-safe-bottom) + 8px));
+    }
+
+    body.nc-platform-android .nc-settings__page {
+        padding-right: max(20px, calc(var(--nc-mobile-safe-right) + 12px));
+        padding-left: max(20px, calc(var(--nc-mobile-safe-left) + 12px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.nc-platform-android .nc-sidebar:not(.nc-sidebar-collapsed),
+    body.nc-platform-android .nc-event-popup {
+        animation: none;
+    }
+}
+
+/* === NEO ANDROID NATIVE SHELL V5 START === */
+
+body.nc-platform-android {
+    --nc-hour-height: 72px;
+    --nc-day-min-width: 0px;
+}
+
+/* Keep the theme wallpaper visible through the Android calendar surfaces. */
+body.nc-platform-android .nc-desktop--calendar {
+    background-color: var(--nc-bg-crust, #11111b) !important;
+    background-image: var(
+            --nc-selected-wallpaper-overlay,
+            linear-gradient(rgba(8, 9, 18, 0.64), rgba(8, 9, 18, 0.72))
+        ),
+        var(--nc-selected-wallpaper, var(--nc-wallpaper)) !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+}
+
+body.nc-platform-android .nc-layout,
+body.nc-platform-android .nc-main,
+body.nc-platform-android .nc-content,
+body.nc-platform-android .nc-timegrid-wrapper,
+body.nc-platform-android .nc-timegrid-main,
+body.nc-platform-android .nc-main-scroller,
+body.nc-platform-android .nc-days-row {
+    background: transparent !important;
+}
+
+/* The header band sits INSIDE the grid container, which already paints the
+   translucent surface. Any fill here would stack on top of that one and read as
+   a darker strip. The grid clips itself at the band's bottom edge instead. */
+body.nc-platform-android .nc-headers-row,
+body.nc-platform-android .nc-allday-row {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.nc-platform-android .nc-timegrid-day {
+    background: color-mix(
+        in srgb,
+        var(--nc-bg-primary, #11111b) 69%,
+        transparent
+    ) !important;
+}
+
+body.nc-platform-android .nc-timegrid-day.nc-weekend:not(.nc-today) {
+    background: color-mix(
+        in srgb,
+        var(--nc-bg-secondary, #181825) 67%,
+        transparent
+    ) !important;
+}
+
+/* The desktop header is structurally replaced on Android. */
+body.nc-platform-android .nc-header.nc-header--android {
+    position: relative;
+    z-index: 80;
+    display: block;
+    height: 64px !important;
+    min-height: 64px !important;
+    padding: 0 !important;
+    overflow: visible;
+    border-bottom: 0 !important;
+    background: color-mix(
+        in srgb,
+        var(--nc-bg-primary, #11111b) 84%,
+        transparent
+    ) !important;
+    backdrop-filter: blur(18px) saturate(1.12);
+    -webkit-backdrop-filter: blur(18px) saturate(1.12);
+}
+
+body.nc-platform-android .nc-android-appbar {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 64px;
+    padding: 8px 12px 6px;
+    gap: 7px;
+}
+
+body.nc-platform-android .nc-android-appbar-spacer {
+    flex: 1 1 auto;
+    min-width: 4px;
+}
+
+body.nc-platform-android .nc-android-menu-btn,
+body.nc-platform-android .nc-android-search-btn {
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    border-radius: 13px !important;
+    color: var(--nc-text-secondary, #bac2de) !important;
+    background: transparent !important;
+}
+
+body.nc-platform-android .nc-android-menu-btn:active,
+body.nc-platform-android .nc-android-search-btn:active {
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.nc-platform-android .nc-android-month-button {
+    min-width: 0;
+    /* Gives way rather than growing over what is next to it. The bar has to
+       hold a month, a week number and three controls across 412px, and it used
+       to have no upper bound at all: "septembre" simply ran on over "Semaine
+       36" and the menu beside it. */
+    flex: 0 1 auto;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 44px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--nc-text-primary, #cdd6f4);
+    background: transparent;
+    font: 750 29px/1 var(--nc-ui-font, system-ui, sans-serif);
+    letter-spacing: -0.045em;
+    text-transform: capitalize;
+}
+
+/* The long names — septembre, décembre, novembre, février — step down a size
+   instead of every month shrinking to fit the longest one. */
+body.nc-platform-android .nc-android-month-button--long {
+    font-size: 24px;
+    letter-spacing: -0.05em;
+}
+
+body.nc-platform-android .nc-android-month-button > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.nc-platform-android .nc-android-month-button:active,
+body.nc-platform-android .nc-android-month-button.nc-open {
+    background: rgba(255, 255, 255, 0.09);
+}
+
+body.nc-platform-android .nc-android-month-button svg {
+    width: 15px;
+    height: 15px;
+    /* The chevron is the button's affordance: it keeps its size while the name
+       beside it gives way. */
+    flex: 0 0 auto;
+    transition: transform 160ms ease;
+}
+
+body.nc-platform-android .nc-android-month-button.nc-open svg {
+    transform: rotate(180deg);
+}
+
+body.nc-platform-android .nc-android-date-badge {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    color: var(--nc-text-primary, #cdd6f4);
+    background: rgba(255, 255, 255, 0.09);
+    font: 700 15px/1 var(--nc-num-font, system-ui, sans-serif);
+}
+
+body.nc-platform-android .nc-android-date-badge:active {
+    background: rgba(255, 255, 255, 0.16);
+    transform: scale(0.96);
+}
+
+/* The old desktop month title is no longer part of the Android shell. */
+body.nc-platform-android .nc-main > .nc-month-title {
+    display: none !important;
+}
+
+/*
+ * Expandable month sheet, opened by tapping the month title.
+ *
+ * Opaque, et c'est le fond de l'affaire. La regle demandait 94 % d'opacite et
+ * un flou de 22 px ; sur le telephone d'Ahmed (capture du 2026-09-02) la
+ * grille de la semaine et le fond d'ecran se lisaient au travers, NETS — donc
+ * ni le fond translucide ni le flou n'arrivaient a l'ecran, et monter le
+ * pourcentage n'aurait fait que regler un mecanisme dont rien ne prouve qu'il
+ * s'applique. La surface ne depend donc plus de la transparence : un fond
+ * plein ne peut rien laisser passer, quelle que soit la WebView. Notion
+ * Calendar, la reference, peint le sien de la meme facon.
+ */
+body.nc-platform-android .nc-android-month-sheet {
+    position: absolute;
+    top: 58px;
+    left: 0;
+    right: 0;
+    z-index: 90;
+    padding: 2px 12px 13px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--nc-bg-primary, #11111b);
+    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.28);
+    animation: nc-android-month-open 170ms ease-out;
+}
+
+body.nc-platform-android .nc-sidebar > .nc-mini-calendar,
+body.nc-platform-android .nc-sidebar .nc-mini-calendar {
+    display: none;
+}
+
+body.nc-platform-android .nc-android-month-sheet .nc-mini-calendar {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+body.nc-platform-android .nc-android-month-sheet .nc-mini-cal-header {
+    display: none;
+}
+
+body.nc-platform-android .nc-android-month-sheet .nc-mini-cal-grid {
+    gap: 3px 2px;
+}
+
+/* Centre, comme Notion : la regle de bureau colle initiales et nombres a
+   gauche de leur case, ce qui sur les cases larges du telephone les detache
+   visiblement de leur colonne. */
+body.nc-platform-android .nc-android-month-sheet .nc-mini-cal-day-header {
+    height: 27px;
+    color: var(--nc-text-secondary, #a6adc8);
+    font-size: 11px;
+    padding-left: 0;
+    text-align: center;
+}
+
+/*
+ * La case reprend toute sa colonne.
+ *
+ * La regle de bureau la plafonne a 26 px, taille juste pour la barre laterale
+ * d'un ordinateur. Sur les colonnes larges du telephone, la case flottait au
+ * milieu de sa colonne, et la bande de la semaine courante — un
+ * pseudo-element qui ne deborde que de 2 px, de quoi franchir la gouttiere de
+ * la grille et rien de plus — n'atteignait pas la case voisine : la bande
+ * sortait en sept pastilles detachees la ou Notion en montre un seul galet.
+ */
+body.nc-platform-android .nc-android-month-sheet .nc-mini-cal-day {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 39px;
+    border-radius: 9px;
+    font-size: 13px;
+    padding-left: 0;
+    justify-content: center;
+}
+
+/* Litteral, et non `color-mix` : la teinte de la bande est ce qui disparait
+   entierement si la WebView ignore la fonction. Le telephone n'a que le theme
+   sombre, donc un blanc tres faible dit la meme chose sans rien supposer. */
+body.nc-platform-android
+    .nc-android-month-sheet
+    .nc-mini-cal-day.nc-current-week::before {
+    background: rgba(255, 255, 255, 0.09);
+}
+
+/*
+ * Aujourd'hui reste une pastille, pas une barre.
+ *
+ * Le rouge est porte par le fond du bouton ; le bouton occupant desormais
+ * toute sa colonne, il s'etalerait d'un bord a l'autre. Notion garde une
+ * pastille compacte posee SUR la bande continue : le rouge passe donc dans un
+ * pseudo-element centre, et le bouton redevient transparent.
+ */
+body.nc-platform-android
+    .nc-android-month-sheet
+    .nc-mini-cal-day.nc-today {
+    position: relative;
+    z-index: 0;
+    background: transparent !important;
+}
+
+body.nc-platform-android
+    .nc-android-month-sheet
+    .nc-mini-cal-day.nc-today::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -1;
+    width: 32px;
+    height: 32px;
+    transform: translate(-50%, -50%);
+    border-radius: 9px;
+    background: var(--nc-today);
+}
+
+@keyframes nc-android-month-open {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Fixed rail and headers more closely match the compact Android reference. */
+body.nc-platform-android .nc-timegrid-hours,
+body.nc-platform-android .nc-tz-column {
+    width: 54px !important;
+}
+
+body.nc-platform-android .nc-timegrid-header {
+    min-height: 59px !important;
+    padding: 7px 2px 6px !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.nc-platform-android .nc-timegrid-header-day {
+    font-size: 12px !important;
+    font-weight: 650 !important;
+}
+
+body.nc-platform-android .nc-timegrid-header-date {
+    min-width: 25px !important;
+    height: 25px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+}
+
+body.nc-platform-android .nc-timegrid-header-add {
+    opacity: 0.75 !important;
+    top: 7px;
+    right: 5px;
+}
+
+body.nc-platform-android .nc-timegrid-hour-label {
+    right: 8px !important;
+    top: -5px;
+    font-size: 10px !important;
+    /* Colour is set once, at the end of this file, with the rest of the
+       grid's text. Fading it toward transparent here is what made the hours
+       disappear in sunlight. */
+}
+
+body.nc-platform-android .nc-timegrid-slot-line,
+body.nc-platform-android .nc-timegrid-day,
+body.nc-platform-android .nc-left-rail-scrollable {
+    border-color: rgba(155, 160, 185, 0.17) !important;
+}
+
+body.nc-platform-android .nc-timegrid-slot-line.nc-half {
+    border-color: rgba(155, 160, 185, 0.06) !important;
+}
+
+/*
+ * An event, off the line it belongs to.
+ *
+ * A block was laid flush against its column's left edge, which is where that
+ * column draws its 1px rule: the colour strip landed ON the line, and its
+ * rounded ends were read as cut off by it. It is held clear of the line now —
+ * the gap is taken from the 16px the block already leaves on its right, so the
+ * event keeps its width and simply sits inside its day instead of against it.
+ *
+ * The strip is wider here than on a desktop, for the reason everything else on
+ * this platform is: it is looked at from arm's length, on a bar a third of the
+ * height, and 3px of colour at that size is a hairline.
+ */
+body.nc-platform-android .nc-event-block {
+    --nc-event-accent-width: 4px !important;
+    margin-left: 4px !important;
+    padding: 5px 7px !important;
+    padding-left: calc(var(--nc-event-accent-width) + 7px) !important;
+    /* Presque carre, volontairement. Une barre d'une demi-heure fait une
+       trentaine de pixels de haut ici : un rayon de 8 px en arrondissait un
+       quart a chaque bout et l'evenement se lisait comme une pastille plutot
+       que comme une duree. */
+    border-radius: 4px !important;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* The frame that shows where a dragged event will land steps aside with it, so
+   the landing is drawn where the block will actually be. */
+body.nc-platform-android .nc-drop-preview {
+    margin-left: 4px !important;
+    /* Le meme angle que le bloc : ce cadre montre ou il va se poser, et un
+       arrondi different ferait un contour qui ne ressemble pas a ce qui vient
+       dedans. */
+    border-radius: 4px !important;
+}
+
+/* Native-feeling drawer: view span at the top, calendars below. */
+body.nc-platform-android .nc-sidebar:not(.nc-sidebar-collapsed) {
+    width: min(305px, 82vw) !important;
+    border-radius: 0 !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+    background: color-mix(
+        in srgb,
+        var(--nc-bg-secondary, #181825) 96%,
+        transparent
+    ) !important;
+    box-shadow: 20px 0 50px rgba(0, 0, 0, 0.38) !important;
+}
+
+body.nc-platform-android .nc-sidebar-top-bar {
+    height: 60px;
+    min-height: 60px !important;
+    padding: 9px 12px !important;
+}
+
+body.nc-platform-android .nc-sidebar-search-btn,
+body.nc-platform-android .nc-sidebar-new-event-btn {
+    display: none !important;
+}
+
+body.nc-platform-android .nc-sidebar-settings-btn {
+    display: inline-flex !important;
+}
+
+body.nc-platform-android .nc-android-day-switcher {
+    padding: 3px 8px 11px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+body.nc-platform-android .nc-android-day-switcher-primary {
+    display: grid;
+    gap: 4px;
+}
+
+body.nc-platform-android .nc-android-day-option {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 9px;
+    color: var(--nc-text-primary, #cdd6f4);
+    background: transparent;
+    text-align: left;
+    font-size: 14px;
+}
+
+body.nc-platform-android .nc-android-day-option.nc-active {
+    background: rgba(255, 255, 255, 0.075);
+}
+
+body.nc-platform-android .nc-android-day-option-icon {
+    width: 18px;
+    height: 16px;
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    color: var(--nc-text-secondary, #a6adc8);
+    opacity: 0.82;
+}
+
+body.nc-platform-android .nc-android-day-option-icon i {
+    flex: 1;
+    display: block;
+    border-left: 1px solid currentColor;
+}
+
+body.nc-platform-android .nc-android-day-option-icon i:first-child {
+    border-left: 0;
+}
+
+body.nc-platform-android .nc-android-more-days-toggle {
+    width: 100%;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 5px;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 9px;
+    color: var(--nc-text-secondary, #a6adc8);
+    background: transparent;
+    font-size: 13px;
+}
+
+body.nc-platform-android .nc-android-more-days {
+    padding: 4px 7px 2px;
+}
+
+body.nc-platform-android .nc-android-more-days-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+}
+
+body.nc-platform-android .nc-android-more-days-grid button {
+    height: 36px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+    color: var(--nc-text-primary, #cdd6f4);
+    background: rgba(255, 255, 255, 0.035);
+}
+
+body.nc-platform-android .nc-android-more-days-grid button.nc-active {
+    color: var(--nc-accent-text, #11111b);
+    background: var(--nc-accent, #89b4fa);
+}
+
+body.nc-platform-android .nc-android-custom-days {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px;
+    margin-top: 7px;
+}
+
+body.nc-platform-android .nc-android-custom-days input,
+body.nc-platform-android .nc-android-custom-days button {
+    min-height: 42px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+}
+
+body.nc-platform-android .nc-android-custom-days input {
+    min-width: 0;
+    padding: 0 10px;
+    color: var(--nc-text-primary, #cdd6f4);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+body.nc-platform-android .nc-android-custom-days button {
+    padding: 0 13px;
+    color: var(--nc-accent-text, #11111b);
+    background: var(--nc-accent, #89b4fa);
+}
+
+body.nc-platform-android .nc-sidebar-section {
+    padding: 12px 9px !important;
+}
+
+body.nc-platform-android .nc-sidebar-title-row,
+body.nc-platform-android .nc-calendar-item {
+    min-height: 46px !important;
+    border-radius: 9px !important;
+}
+
+body.nc-platform-android .nc-mobile-new-event {
+    display: none !important;
+}
+
+/* Leave room behind the fixed bottom agenda dock. */
+body.nc-platform-android .nc-main-scroller,
+body.nc-platform-android .nc-left-rail-window {
+    padding-bottom: 78px;
+}
+
+@media (max-width: 370px) {
+    body.nc-platform-android .nc-android-month-button {
+        max-width: 180px;
+        font-size: 25px;
+    }
+
+    body.nc-platform-android .nc-android-appbar {
+        padding-inline: 7px;
+        gap: 3px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+    body.nc-platform-android .nc-header.nc-header--android,
+    body.nc-platform-android .nc-android-appbar {
+        height: 52px !important;
+        min-height: 52px !important;
+    }
+
+    body.nc-platform-android .nc-android-month-button {
+        height: 40px;
+        font-size: 23px;
+    }
+
+    body.nc-platform-android .nc-android-month-sheet {
+        top: 50px;
+        left: 70px;
+        right: 70px;
+        max-height: calc(100dvh - 58px);
+        overflow-y: auto;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 18px;
+    }
+}
+
+/* === NEO ANDROID NATIVE SHELL V5 END === */
+
+/* === NEO ANDROID DRAFT SELECTION START === */
+
+/* === NEO ANDROID DRAFT SELECTION END === */
+
+/* === NEO ANDROID NOTION DRAFT SHEET V3 START === */
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft {
+    --nc-android-notion-sheet-v3: 1;
+
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: min(92dvh, 780px) !important;
+    max-height: none !important;
+
+    margin: 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    border-bottom: 0 !important;
+    border-radius: 25px 25px 0 0 !important;
+
+    background:
+        color-mix(
+            in srgb,
+            var(--background-primary, #18181b) 97%,
+            transparent
+        ) !important;
+
+    backdrop-filter: blur(26px) saturate(1.08) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(1.08) !important;
+
+    box-shadow:
+        0 -22px 58px rgba(0, 0, 0, 0.48),
+        0 -1px 0 rgba(255, 255, 255, 0.05) !important;
+
+    /* Same grab gesture as any other sheet: `none` here pinned the draft sheet
+       in place while the finger moved. A draft rests lower than an event.
+       Hors écran tant que le geste n'a rien écrit — voir la déclaration
+       commentée plus haut. */
+    --nc-sheet-rest-fallback: 100%;
+    transform: translate3d(
+        0,
+        var(
+            --nc-sheet-offset,
+            var(--nc-sheet-rest-offset, var(--nc-sheet-rest-fallback))
+        ),
+        0
+    ) !important;
+    transform-origin: bottom center !important;
+    overflow: hidden !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-header {
+    position: relative !important;
+    min-height: 46px !important;
+    padding: 18px 12px 4px !important;
+    cursor: default !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-header-label {
+    display: none !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-menu-wrap {
+    display: none !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-header-actions {
+    position: absolute !important;
+    top: 10px !important;
+    right: 12px !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-icon-btn {
+    /* La meme croix que sur la feuille d'un evenement existant : c'est le meme
+       geste, au meme endroit. */
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 12px !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-body {
+    box-sizing: border-box !important;
+    max-height: calc(54dvh - 46px) !important;
+    padding: 0 0 max(18px, var(--nc-final-safe-bottom, 0px)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-title-row {
+    display: block !important;
+    box-sizing: border-box !important;
+    min-height: 78px !important;
+    margin: 0 !important;
+    padding: 14px 26px 12px !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-title-icon {
+    display: none !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-title-input {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+
+    font-size: 27px !important;
+    font-weight: 650 !important;
+    line-height: 1.18 !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-title-input::placeholder {
+    color: rgba(255, 255, 255, 0.46) !important;
+    opacity: 1 !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-row {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    padding-right: 26px !important;
+    padding-left: 26px !important;
+}
+
+/* === NEO ANDROID NOTION DRAFT SHEET V3 END === */
+
+/* === NEO ANDROID WALLPAPER TRANSPARENCY V1 START === */
+
+/*
+ * Keep the current Android layout and the Notion-like draft behavior.
+ * Only restore the wallpaper transparency that existed before V3.
+ */
+body.nc-platform-android .nc-desktop--calendar,
+body.nc-platform-android .nc-desktop-calendar {
+    background-color: transparent !important;
+    background-image:
+        linear-gradient(
+            to bottom,
+            rgba(5, 8, 20, 0.07),
+            rgba(5, 8, 20, 0.13)
+        ),
+        var(
+            --nc-selected-wallpaper,
+            var(--nc-wallpaper)
+        ) !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+}
+
+body.nc-platform-android .nc-layout,
+body.nc-platform-android .nc-main,
+body.nc-platform-android .nc-content,
+body.nc-platform-android .nc-timegrid-wrapper,
+body.nc-platform-android .nc-timegrid-main,
+body.nc-platform-android .nc-main-scroller,
+body.nc-platform-android .nc-days-row,
+body.nc-platform-android .nc-timegrid-hours,
+body.nc-platform-android .nc-tz-column,
+body.nc-platform-android .nc-left-rail-window,
+body.nc-platform-android .nc-timegrid-day,
+body.nc-platform-android
+    .nc-timegrid-day.nc-weekend:not(.nc-today) {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+body.nc-platform-android .nc-headers-row,
+body.nc-platform-android .nc-allday-row,
+body.nc-platform-android .nc-timegrid-header {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.nc-platform-android .nc-header,
+body.nc-platform-android .nc-header.nc-header--android,
+body.nc-platform-android .nc-header:not(.nc-header--android) {
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(7, 10, 25, 0.16) 0%,
+            rgba(7, 10, 25, 0.05) 72%,
+            transparent 100%
+        ) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* === NEO ANDROID WALLPAPER TRANSPARENCY V1 END === */
+
+/* === NEO ANDROID COMPACT UI V4 START === */
+
+/* Compact creation sheet, like Notion Calendar. */
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft {
+    --nc-android-compact-sheet-v4: 1;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    /*
+     * Haute comme la feuille d'un evenement, et c'est la poignee qui decide de
+     * ce qu'on en voit.
+     *
+     * Elle etait figee a 232 px : un carton qui ne pouvait ni grandir ni
+     * defiler, dont le contenu — 579 px de formulaire — etait simplement coupe.
+     * Les trois etats la deplacent, donc lui donner une hauteur fixe revenait a
+     * decouper le meme carton a trois endroits differents. La hauteur vient de
+     * la regle plus haut (min(92dvh, 780px)) ; le corps defile a l'interieur.
+     */
+    min-height: 0 !important;
+
+    overflow: hidden !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-header,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-header {
+    flex: 0 0 auto !important;
+    min-height: 46px !important;
+    padding: 17px 14px 4px 22px !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-header-label,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-header-label {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-body,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    padding-bottom: max(
+        12px,
+        var(--nc-final-safe-bottom, 0px)
+    ) !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    scrollbar-width: none !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-body::-webkit-scrollbar,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-body::-webkit-scrollbar {
+    display: none !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-title-row,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-title-row {
+    min-height: 65px !important;
+    padding: 8px 22px 9px !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-title-input,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-title-input {
+    min-height: 44px !important;
+    font-size: 25px !important;
+}
+
+/* Reliable and comfortable resize handles. */
+
+/* Cleaner Notion-like Android drawer. */
+body.nc-platform-android .nc-mobile-sidebar-scrim {
+    background: color-mix(in srgb, var(--background-primary) 58%, transparent) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.nc-platform-android
+    .nc-sidebar:not(.nc-sidebar-collapsed) {
+    box-sizing: border-box !important;
+
+    width: min(328px, 86vw) !important;
+    min-width: 0 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--background-modifier-border) !important;
+    border-radius: 0 !important;
+
+    background: var(--background-primary) !important;
+    /* Rien sur le fond d'ecran a cote. Ces 48 px etaient un #1e1e2e a 76 %,
+       donc plus CLAIR que le calendrier assombri en dessous : pas une ombre,
+       une brume qui sortait du bord du panneau et etalait la photo sur un
+       cinquieme de l'ecran. Le filet d'1 px du bord droit suffit a separer un
+       panneau du calendrier. */
+    box-shadow: none !important;
+
+    overflow: hidden !important;
+}
+
+body.nc-platform-android .nc-sidebar-top-bar {
+    flex: 0 0 58px !important;
+
+    height: 58px !important;
+    min-height: 58px !important;
+
+    padding: 7px 12px !important;
+
+    border-bottom: 1px solid var(--background-modifier-border) !important;
+    background: var(--background-primary) !important;
+}
+
+body.nc-platform-android .nc-sidebar-top-btn {
+    width: 42px !important;
+    height: 42px !important;
+
+    color: var(--text-muted) !important;
+    border-radius: 10px !important;
+}
+
+body.nc-platform-android .nc-sidebar-top-btn:hover,
+body.nc-platform-android .nc-sidebar-top-btn:active {
+    background: var(--background-modifier-hover) !important;
+}
+
+body.nc-platform-android .nc-android-day-switcher {
+    flex: 0 0 auto !important;
+
+    padding: 7px 8px 10px !important;
+
+    border-bottom: 1px solid var(--background-modifier-border) !important;
+    background: var(--background-primary) !important;
+}
+
+body.nc-platform-android .nc-android-day-switcher-primary {
+    gap: 3px !important;
+}
+
+body.nc-platform-android .nc-android-day-option {
+    min-height: 45px !important;
+
+    gap: 12px !important;
+    padding: 7px 11px !important;
+
+    border-radius: 8px !important;
+
+    color: var(--text-normal) !important;
+    font-size: 14px !important;
+    font-weight: 520 !important;
+}
+
+body.nc-platform-android .nc-android-day-option.nc-active {
+    background: var(--background-modifier-hover) !important;
+}
+
+body.nc-platform-android .nc-android-day-option-icon {
+    color: var(--text-muted) !important;
+}
+
+body.nc-platform-android .nc-android-more-days-toggle {
+    min-height: 37px !important;
+    margin-top: 2px !important;
+    color: var(--text-faint) !important;
+}
+
+body.nc-platform-android .nc-sidebar .nc-mini-calendar {
+    display: none !important;
+}
+
+/* The sections are content, not windows.
+   Both of them used to carry `flex: 1 1 auto` AND `overflow-y: auto`, so the
+   calendars and the tasks divided the leftover height and each got a stub to
+   look through: the calendar list stopped mid-row, the task list stopped on a
+   heading, and neither could be read to the end without first scrolling the
+   other out of the way. The one window is .nc-sidebar-scroll now. */
+body.nc-platform-android .nc-sidebar-section {
+    padding: 16px 9px 24px !important;
+}
+
+body.nc-platform-android .nc-sidebar-scroll {
+    overscroll-behavior: contain !important;
+    scrollbar-width: none !important;
+}
+
+body.nc-platform-android .nc-sidebar-scroll::-webkit-scrollbar {
+    display: none !important;
+}
+
+body.nc-platform-android .nc-sidebar-title-row {
+    min-height: 34px !important;
+
+    padding-right: 8px !important;
+    padding-left: 8px !important;
+
+    color: var(--text-faint) !important;
+}
+
+body.nc-platform-android .nc-calendar-item {
+    min-height: 43px !important;
+
+    padding-right: 8px !important;
+    padding-left: 8px !important;
+
+    border-radius: 8px !important;
+
+    color: var(--text-normal) !important;
+}
+
+body.nc-platform-android .nc-calendar-item:hover,
+body.nc-platform-android .nc-calendar-item:active,
+body.nc-platform-android .nc-calendar-item.nc-selected {
+    background: var(--background-modifier-hover) !important;
+}
+
+body.nc-platform-android .nc-calendar-name {
+    font-size: 13px !important;
+    font-weight: 540 !important;
+}
+
+body.nc-platform-android .nc-calendar-actions {
+    opacity: 0.62 !important;
+}
+
+/* Exact three-line menu proportions used beside the month title. */
+body.nc-platform-android .nc-btn-sidebar-toggle svg,
+body.nc-platform-android .nc-sidebar-top-btn:first-child svg {
+    width: 24px !important;
+    height: 24px !important;
+
+    stroke-width: 1.7 !important;
+}
+
+/* === NEO ANDROID COMPACT UI V4 END === */
+
+/* === NEO ANDROID FULLSCREEN DRAFT V6 START === */
+
+html.nc-platform-android,
+body.nc-platform-android,
+body.nc-platform-android #root {
+    position: fixed !important;
+    inset: 0 !important;
+
+    box-sizing: border-box !important;
+    width: 100vw !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: none !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: hidden !important;
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+body.nc-platform-android
+    .nc-desktop--calendar,
+body.nc-platform-android
+    .nc-desktop-calendar {
+    position: absolute !important;
+    inset: 0 !important;
+
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: none !important;
+
+    margin: 0 !important;
+
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+}
+
+body.nc-platform-android
+    .nc-header,
+body.nc-platform-android
+    .nc-header.nc-header--android {
+    padding-top: max(
+        var(--nc-native-root-top, 0px),
+        var(--nc-android-inset-top, 0px)
+    ) !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft {
+    position: fixed !important;
+    z-index: 2147483000 !important;
+
+    inset: auto 0 0 0 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+
+    /* La hauteur ne se decide plus ici : c'est la poignee qui dit ce qu'on
+       voit de la feuille, et une hauteur figee revenait a decouper le meme
+       carton a trois endroits differents. Elle vient de la regle commune aux
+       deux feuilles — min(92dvh, 780px) — et le corps defile dedans. */
+    height: min(92dvh, 780px) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border-bottom: 0 !important;
+
+    background: var(--background-primary) !important;
+
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+
+    transform: none !important;
+    overflow: hidden !important;
+    isolation: isolate !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-header,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-body,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-title-row,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-row,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-header,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-body,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-title-row,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-row {
+    background: var(--background-primary) !important;
+    opacity: 1 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-body,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    padding-bottom: max(
+        14px,
+        var(--nc-native-root-bottom, 0px),
+        var(--nc-android-inset-bottom, 0px)
+    ) !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+}
+
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--draft
+    .nc-panel-body::-webkit-scrollbar,
+body.nc-platform-android
+    .nc-event-popup.nc-event-popup--android-draft
+    .nc-panel-body::-webkit-scrollbar {
+    display: none !important;
+}
+
+html.nc-android-draft-resizing,
+html.nc-android-draft-resizing body,
+html.nc-android-draft-resizing * {
+    touch-action: none !important;
+}
+
+/* === NEO ANDROID FULLSCREEN DRAFT V6 END === */
+
+/* === NEO ANDROID NATIVE TOUCH RESIZE V7.1 START === */
+
+body.nc-platform-android
+    .nc-event-block.nc-android-event-resize-selected
+    .nc-event-resize-handle::after,
+body.nc-platform-android
+    .nc-event-block.nc-android-event-resize-selected
+    .nc-event-resize-handle-top::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: 58px !important;
+    height: 58px !important;
+
+    transform:
+        translate(-50%, -50%);
+
+    background:
+        transparent !important;
+
+    pointer-events: auto !important;
+    touch-action: none !important;
+}
+
+body.nc-platform-android
+    .nc-event-block.nc-android-event-resize-selected {
+    outline:
+        2px solid
+        var(
+            --nc-android-event-color,
+            currentColor
+        ) !important;
+
+    outline-offset: -2px !important;
+    overflow: visible !important;
+}
+
+body.nc-platform-android
+    .nc-event-block.nc-android-event-resize-selected
+    .nc-event-resize-handle,
+body.nc-platform-android
+    .nc-event-block.nc-android-event-resize-selected
+    .nc-event-resize-handle-top {
+    position: absolute !important;
+    z-index: 160 !important;
+
+    display: block !important;
+
+    width: 22px !important;
+    min-width: 22px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border:
+        3px solid
+        var(
+            --nc-android-event-color,
+            currentColor
+        ) !important;
+
+    border-radius:
+        999px !important;
+
+    background:
+        var(
+            --background-primary
+        ) !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    touch-action: none !important;
+
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+body.nc-platform-android
+    .nc-event-block.nc-android-event-resize-selected
+    .nc-event-resize-handle-top {
+    top: -11px !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: 9px !important;
+}
+
+body.nc-platform-android
+    .nc-event-block.nc-android-event-resize-selected
+    .nc-event-resize-handle {
+    top: auto !important;
+    right: 9px !important;
+    bottom: -11px !important;
+    left: auto !important;
+}
+
+/* === NEO ANDROID NATIVE TOUCH RESIZE V7.1 END === */
+
+/* === NEO ANDROID EMPTY GRID MENU GUARD V7.7 START === */
+
+/*
+ * JavaScript selectively removes only the desktop empty-grid menu.
+ * This CSS prevents one-frame flashes while React is rendering it.
+ */
+body.nc-platform-android
+    .nc-context-menu[data-neo-empty-grid-menu="true"] {
+    display: none !important;
+}
+
+/*
+ * Android uses one tap for draft creation. Long press must never invoke
+ * the desktop empty-area context menu.
+ */
+body.nc-platform-android
+    .nc-timegrid-day,
+body.nc-platform-android
+    .nc-days-row {
+    -webkit-touch-callout: none !important;
+}
+
+/* === NEO ANDROID EMPTY GRID MENU GUARD V7.7 END === */
+
+/* === NEO ANDROID WALLPAPER EFFECTS V8.2 START === */
+
+/*
+ * Earlier Android CSS painted the wallpaper on html, body and the calendar.
+ * That duplicated layer ignored the sliders. V8.2 disables every old copy.
+ */
+html.nc-platform-android,
+body.nc-platform-android {
+    position: relative !important;
+    isolation: isolate !important;
+
+    background-color:
+        var(--nc-bg-crust, var(--background-primary)) !important;
+
+    background-image: none !important;
+}
+
+body.nc-platform-android::before {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    inset: -36px;
+    pointer-events: none;
+
+    background-color:
+        var(--nc-bg-crust, var(--background-primary));
+
+    background-image:
+        var(
+            --nc-selected-wallpaper-overlay,
+            var(
+                --nc-wallpaper-overlay,
+                linear-gradient(
+                    rgba(13, 15, 28, 0.08),
+                    rgba(13, 15, 28, 0.16)
+                )
+            )
+        ),
+        var(
+            --nc-selected-wallpaper,
+            var(--nc-wallpaper)
+        );
+
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+
+    filter:
+        brightness(
+            var(--nc-wallpaper-brightness, 0.70)
+        )
+        blur(
+            var(--nc-wallpaper-blur, 5px)
+        );
+
+    transform: scale(1.04);
+    transform-origin: center;
+    will-change: filter;
+}
+
+body.nc-platform-android #root {
+    position: fixed !important;
+    z-index: 1 !important;
+    inset: 0 !important;
+    background: transparent !important;
+}
+
+body.nc-platform-android
+    .nc-desktop--calendar {
+    position: absolute !important;
+    z-index: 1 !important;
+    inset: 0 !important;
+
+    isolation: isolate !important;
+
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+/* Android uses body::before, so the desktop pseudo-layer must not duplicate it. */
+body.nc-platform-android
+    .nc-desktop--calendar::before {
+    content: none !important;
+}
+
+/*
+ * The time grid is a real container. Its opacity slider now controls the
+ * entire scrollable grid plus the matching left hour rail.
+ */
+body.nc-platform-android
+    .nc-main-scroller,
+body.nc-platform-android
+    .nc-left-rail-window,
+/* Outside .nc-left-rail-window, so it carries the grid tint itself instead of
+   showing the bare wallpaper next to the tinted hours. */
+body.nc-platform-android
+    .nc-left-rail-fixed {
+    background:
+        var(
+            --nc-grid-container-background,
+            rgba(17, 17, 27, 0.40)
+        ) !important;
+
+    background-image: none !important;
+}
+
+body.nc-platform-android
+    .nc-main-content,
+body.nc-platform-android
+    .nc-days-row,
+body.nc-platform-android
+    .nc-timegrid-day,
+body.nc-platform-android
+    .nc-timegrid-day.nc-weekend:not(.nc-today),
+body.nc-platform-android
+    .nc-timegrid-hours,
+body.nc-platform-android
+    .nc-tz-column,
+body.nc-platform-android
+    .nc-left-rail-scrollable {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+/* Only the chrome that sits OUTSIDE the grid container gets the chrome tint.
+   The day headers, all-day band and hour-rail corner live inside the grid, so
+   tinting them too would stack two translucent layers and darken the strip. */
+body.nc-platform-android
+    .nc-header,
+body.nc-platform-android
+    .nc-header.nc-header--android {
+    background:
+        var(
+            --nc-chrome-container-background,
+            rgba(17, 17, 27, 0.48)
+        ) !important;
+
+    background-image: none !important;
+}
+
+body.nc-platform-android
+    .nc-headers-row,
+body.nc-platform-android
+    .nc-allday-row,
+body.nc-platform-android
+    .nc-timegrid-header {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+body.nc-platform-android
+    .nc-sidebar:not(.nc-sidebar-collapsed) {
+    background:
+        var(
+            --nc-sidebar-container-background,
+            rgba(17, 17, 27, 0.54)
+        ) !important;
+
+    background-image: none !important;
+}
+
+/* Do not fade the editor or settings when container opacity is reduced. */
+body.nc-platform-android
+    .nc-event-popup,
+body.nc-platform-android
+    .nc-context-menu,
+body.nc-platform-android
+    .nc-settings,
+body.nc-platform-android
+    .nc-wallpaper-picker__menu {
+    opacity: 1 !important;
+}
+
+/* === NEO ANDROID WALLPAPER EFFECTS V8.2 END === */
+
+/* === NEO ANDROID STRUCTURAL UI V9 START === */
+
+html.nc-platform-android,
+body.nc-platform-android {
+    --nc-safe-top: max(
+        env(safe-area-inset-top, 0px),
+        var(--nc-android-inset-top, 0px),
+        var(--nc-native-safe-top, 0px),
+        var(--nc-native-root-top, 0px)
+    );
+
+    --nc-safe-bottom: max(
+        env(safe-area-inset-bottom, 0px),
+        var(--nc-android-inset-bottom, 0px),
+        var(--nc-native-safe-bottom, 0px),
+        var(--nc-native-root-bottom, 0px)
+    );
+
+    --nc-touch-target: 48px;
+    --nc-android-appbar-height: 64px;
+    --nc-android-dock-height: 78px;
+
+    /*
+     * The height of one hour, and the only place it is written down: the grid
+     * measures itself through this same variable. They were once set apart —
+     * 60 in JavaScript, 84 here — and the visual day came out longer than the
+     * logical one, with phantom hours after midnight.
+     *
+     * This is the resting value, not a floor: pinching the grid writes the
+     * variable on the grid itself, which is why nothing here is !important.
+     */
+    --nc-hour-height: 72px;
+
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+body.nc-platform-android #root,
+body.nc-platform-android .nc-desktop,
+body.nc-platform-android .nc-desktop--calendar,
+body.nc-platform-android .nc-desktop-calendar,
+body.nc-platform-android .nc-layout {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+/* ── Real mobile layout: header / grid / dock are three physical rows. ── */
+
+body.nc-platform-android .nc-main {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+
+    display: grid !important;
+    grid-template-rows:
+        auto
+        minmax(0, 1fr)
+        auto !important;
+
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+body.nc-platform-android .nc-month-title {
+    display: none !important;
+}
+
+body.nc-platform-android .nc-content {
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: hidden !important;
+}
+
+body.nc-platform-android .nc-mobile-new-event {
+    display: none !important;
+}
+
+/* ── Safe Android app bar with 48px touch targets. ── */
+
+body.nc-platform-android .nc-header,
+body.nc-platform-android .nc-header.nc-header--android {
+    position: relative !important;
+    grid-row: 1 !important;
+    z-index: 60 !important;
+
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: calc(
+        var(--nc-safe-top) +
+        var(--nc-android-appbar-height)
+    ) !important;
+    min-height: calc(
+        var(--nc-safe-top) +
+        var(--nc-android-appbar-height)
+    ) !important;
+
+    margin: 0 !important;
+    padding: var(--nc-safe-top) 0 0 !important;
+
+    overflow: visible !important;
+}
+
+body.nc-platform-android .nc-android-appbar {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: var(--nc-android-appbar-height) !important;
+    min-height: var(--nc-android-appbar-height) !important;
+
+    display: flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+
+    padding:
+        8px
+        max(7px, var(--nc-safe-right, 0px))
+        8px
+        max(7px, var(--nc-safe-left, 0px)) !important;
+}
+
+/* Every icon button in the bar is a 48px touch target — but the month is not
+   an icon button, and `.nc-android-appbar button` is MORE specific than
+   `.nc-android-month-button` (two classes and an element against two classes).
+   Its `width: auto !important` lost, and the month lived in a 48px square with
+   its content centred: "août" very nearly fitted, "Septembre" spilled out of
+   both sides and painted over the menu and the week number. The exclusion is
+   the fix; the bounds below are only a safety net. */
+body.nc-platform-android .nc-android-appbar button:not(.nc-android-month-button),
+body.nc-platform-android .nc-header .nc-btn-icon,
+body.nc-platform-android .nc-android-date-badge {
+    box-sizing: border-box !important;
+    width: var(--nc-touch-target) !important;
+    height: var(--nc-touch-target) !important;
+    min-width: var(--nc-touch-target) !important;
+    min-height: var(--nc-touch-target) !important;
+
+    display: inline-grid !important;
+    place-items: center !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+body.nc-platform-android .nc-android-month-button {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: min(46vw, 220px) !important;
+    height: var(--nc-touch-target) !important;
+    padding: 0 7px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+
+body.nc-platform-android .nc-android-month-button > span {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+body.nc-platform-android .nc-android-menu-btn svg,
+body.nc-platform-android .nc-android-search-btn svg,
+body.nc-platform-android .nc-android-settings-btn svg {
+    width: 23px !important;
+    height: 23px !important;
+}
+
+body.nc-platform-android .nc-android-settings-btn {
+    display: inline-grid !important;
+}
+
+body.nc-platform-android .nc-android-month-sheet {
+    top: calc(
+        var(--nc-safe-top) +
+        var(--nc-android-appbar-height)
+    ) !important;
+    max-height: calc(
+        100dvh -
+        var(--nc-safe-top) -
+        var(--nc-android-appbar-height) -
+        var(--nc-safe-bottom)
+    ) !important;
+}
+
+/* ── Drawer: safe, reachable and fully touchable. ── */
+
+body.nc-platform-android .nc-sidebar:not(.nc-sidebar-collapsed) {
+    position: fixed !important;
+    z-index: 90 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    box-sizing: border-box !important;
+    width: min(88vw, 360px) !important;
+    max-width: min(88vw, 360px) !important;
+    height: 100dvh !important;
+
+    padding:
+        var(--nc-safe-top)
+        0
+        var(--nc-safe-bottom) !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+body.nc-platform-android .nc-sidebar-top-bar {
+    position: sticky !important;
+    z-index: 3 !important;
+    top: 0 !important;
+
+    box-sizing: border-box !important;
+    min-height: var(--nc-android-appbar-height) !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    padding: 8px 8px !important;
+    flex: 0 0 auto !important;
+}
+
+body.nc-platform-android .nc-sidebar-top-btn {
+    box-sizing: border-box !important;
+    width: var(--nc-touch-target) !important;
+    height: var(--nc-touch-target) !important;
+    min-width: var(--nc-touch-target) !important;
+    min-height: var(--nc-touch-target) !important;
+    padding: 0 !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    touch-action: manipulation !important;
+}
+
+body.nc-platform-android .nc-sidebar-section {
+    min-height: 0 !important;
+    padding-inline: 10px !important;
+}
+
+body.nc-platform-android .nc-android-day-option,
+body.nc-platform-android .nc-android-more-days-toggle,
+body.nc-platform-android .nc-calendar-item {
+    box-sizing: border-box !important;
+    min-height: 50px !important;
+}
+
+body.nc-platform-android .nc-android-day-option,
+body.nc-platform-android .nc-android-more-days-toggle {
+    width: 100% !important;
+    padding: 10px 12px !important;
+    touch-action: manipulation !important;
+}
+
+body.nc-platform-android .nc-calendar-item {
+    padding: 8px 10px !important;
+    border-radius: 10px !important;
+}
+
+body.nc-platform-android .nc-calendar-visibility {
+    width: 42px !important;
+    height: 42px !important;
+    margin: -8px -6px -8px -8px !important;
+}
+
+/*
+ * Two different things were wearing the same ring.
+ *
+ * The swatch shows a ring on hover and a slightly thicker one for the default
+ * calendar — a pair a mouse can tell apart, because one of them only lasts
+ * while the pointer is there. A phone has no hover, and the WebView leaves
+ * `:hover` stuck on whatever was tapped last, so pressing a swatch to change
+ * its colour left it wearing the mark of "this is your default calendar" until
+ * something else was tapped.
+ *
+ * The ring now belongs to the default and to nothing else. Pressing a swatch
+ * presses it in — a movement, gone the moment the finger lifts, which no
+ * persistent state can be confused with.
+ */
+body.nc-platform-android
+    .nc-calendar-item:not(.nc-calendar-default)
+    .nc-calendar-visibility:hover
+    .nc-calendar-checkbox {
+    outline: none !important;
+}
+
+body.nc-platform-android .nc-calendar-checkbox {
+    transition: transform 130ms cubic-bezier(0.2, 0.85, 0.25, 1),
+        background-color var(--nc-transition-fast),
+        border-color var(--nc-transition-fast);
+}
+
+body.nc-platform-android
+    .nc-calendar-visibility:active
+    .nc-calendar-checkbox {
+    transform: scale(0.82);
+}
+
+body.nc-platform-android .nc-calendar-name {
+    min-height: 42px !important;
+    display: flex !important;
+    align-items: center !important;
+    font-size: 14px !important;
+}
+
+body.nc-platform-android .nc-calendar-actions {
+    opacity: 1 !important;
+}
+
+/* ── Real 24-hour scroll geometry. ── */
+
+body.nc-platform-android .nc-timegrid-wrapper {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+body.nc-platform-android .nc-main-scroller,
+body.nc-platform-android .nc-left-rail-window {
+    box-sizing: border-box !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.nc-platform-android .nc-main-scroller {
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: none !important;
+    scroll-padding: 0 !important;
+}
+
+body.nc-platform-android .nc-main-content {
+    box-sizing: border-box !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.nc-platform-android .nc-days-row,
+body.nc-platform-android .nc-timegrid-day,
+body.nc-platform-android .nc-timegrid-hours,
+body.nc-platform-android .nc-tz-column,
+body.nc-platform-android .nc-left-rail-scrollable {
+    box-sizing: border-box !important;
+
+    height: calc(
+        24 *
+        var(--nc-hour-height)
+    ) !important;
+
+    min-height: calc(
+        24 *
+        var(--nc-hour-height)
+    ) !important;
+
+    max-height: calc(
+        24 *
+        var(--nc-hour-height)
+    ) !important;
+
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+body.nc-platform-android .nc-days-row {
+    overflow: clip !important;
+
+    /*
+     * The shared scroll-driven top clip stays ON here. It is what lets the day
+     * headers and all-day band be fully transparent: the grid stops painting
+     * exactly where the band starts. The earlier "clips the whole day after an
+     * overscroll" failure came from an unclamped scrollTop, fixed at the source
+     * in TimeGrid.tsx (clampScrollTop) plus overscroll-behavior below.
+     */
+}
+
+/* No elastic overscroll: the stretch moves the painted grid without changing
+   scrollTop, which would desynchronise the top clip for the length of the
+   bounce and flash a gap under the header band. */
+body.nc-platform-android .nc-main-scroller {
+    overscroll-behavior: none !important;
+}
+
+/* The per-day "+" is a pointer affordance: on touch it only adds clutter next
+   to each date, and the floating button already creates events. */
+body.nc-platform-android .nc-timegrid-header-add {
+    display: none !important;
+}
+
+/* The rail corner is 64px wide, but the touch font size (16px) made the
+   "+" button and the GMT label add up to 86px, so the offset was cut off mid
+   text ("GMT+2" rendered as "GMT"). Secondary timezones are added from the
+   settings panel on Android, so the corner keeps only the label and gives it
+   the full width. */
+body.nc-platform-android .nc-tz-corner .nc-tz-add {
+    display: none !important;
+}
+
+body.nc-platform-android .nc-tz-corner {
+    justify-content: center !important;
+    padding: 0 !important;
+}
+
+body.nc-platform-android .nc-tz-primary {
+    font-size: 13px !important;
+    padding: 1px 2px !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* The calendar used to be hidden outright while the drawer was open, because a
+   thin drawer showed the grid through its own glass. The drawer is dense enough
+   now (see V10) that nothing bleeds through it, and the strip of calendar left
+   of the screen edge stays readable — which is the point of a drawer that only
+   covers part of the screen. */
+
+body.nc-platform-android .nc-timegrid-hour,
+body.nc-platform-android .nc-timegrid-slot {
+    height: var(--nc-hour-height) !important;
+}
+
+body.nc-platform-android .nc-timegrid-hour-label {
+    top: 0 !important;
+    right: 8px !important;
+    line-height: 1 !important;
+    transform: translateY(-50%) !important;
+}
+
+/* The last physical pixel of the canvas is midnight. */
+body.nc-platform-android .nc-days-row::after {
+    content: "";
+    position: absolute;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-top: 1px solid var(--nc-grid-line);
+    pointer-events: none;
+}
+
+/* ── One overlay host for the event sheet and every menu it owns. ── */
+
+body.nc-platform-android #nc-android-overlay-root {
+    position: fixed !important;
+    z-index: 200 !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    pointer-events: none !important;
+}
+
+/* L'hote est transparent aux appuis et les rend a ses enfants — sauf a ceux
+   qui declarent ne pas etre de l'interface. Un enfant `aria-hidden` est un
+   decor : lui rendre les appuis, c'est poser un attrape-clic devant ce qu'il
+   decore, et c'est exactement ce qui est arrive au voile de flou. */
+body.nc-platform-android #nc-android-overlay-root > *:not([aria-hidden="true"]) {
+    pointer-events: auto !important;
+}
+
+body.nc-platform-android #nc-android-overlay-root .nc-event-popup {
+    z-index: 10 !important;
+}
+
+/* Le voile ne floute que ce qu'il y a DERRIERE la feuille : sa place est sous
+   elle. Le bureau le dit deja — voile a 49, panneau a 50 — mais l'hote Android
+   renumerote la famille (feuille 10, menus 30) sans toucher au voile, qui
+   repassait donc par-dessus le panneau entier. Mesure sur l'emulateur :
+   `elementsFromPoint` au centre de n'importe quelle ligne renvoyait le voile,
+   et le premier appui sur la fiche la refermait. */
+body.nc-platform-android #nc-android-overlay-root .nc-event-popup-backdrop {
+    z-index: 1 !important;
+    pointer-events: none !important;
+}
+
+/* Rien n'est flou en dehors de la feuille.
+   ────────────────────────────────────────
+   Le voile floutait le plein écran à 6 px : la grille restait lisible derrière
+   la feuille, mais floue, et c'est un flou que le réglage ne pilote pas. Sur
+   téléphone la feuille monte du bas et occupe l'écran ; ce qui dépasse d'elle
+   doit rester net. Le verre de la feuille elle-même est conservé — c'est le
+   seul flou de l'écran. */
+body.nc-platform-android .nc-event-popup-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.nc-platform-android #nc-android-overlay-root
+    .nc-cal-select-menu,
+body.nc-platform-android #nc-android-overlay-root
+    .nc-date-picker,
+body.nc-platform-android #nc-android-overlay-root
+    .nc-time-picker,
+body.nc-platform-android #nc-android-overlay-root
+    .nc-select-menu,
+body.nc-platform-android #nc-android-overlay-root
+    .nc-recur-menu {
+    z-index: 30 !important;
+    pointer-events: auto !important;
+}
+
+/* Event sheet: bounded, scrollable and clear of system navigation. */
+body.nc-platform-android #nc-android-overlay-root .nc-event-popup {
+    box-sizing: border-box !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: var(--nc-safe-bottom) !important;
+    top: auto !important;
+
+    width: auto !important;
+    max-width: none !important;
+    max-height: min(72dvh, 720px) !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    overflow: hidden !important;
+    border-radius: 24px 24px 14px 14px !important;
+}
+
+body.nc-platform-android #nc-android-overlay-root
+    .nc-panel-head,
+body.nc-platform-android #nc-android-overlay-root
+    .nc-panel-foot {
+    flex: 0 0 auto !important;
+}
+
+body.nc-platform-android #nc-android-overlay-root
+    .nc-panel-body {
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    padding-bottom: 18px !important;
+}
+
+body.nc-platform-android #nc-android-overlay-root
+    .nc-panel-row {
+    min-height: 52px !important;
+}
+
+body.nc-platform-android #nc-android-overlay-root
+    .nc-cal-select {
+    min-height: 50px !important;
+    width: 100% !important;
+    touch-action: manipulation !important;
+}
+
+body.nc-platform-android #nc-android-overlay-root
+    .nc-cal-select-menu {
+    box-sizing: border-box !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: min(54dvh, 430px) !important;
+    overflow-y: auto !important;
+}
+
+body.nc-platform-android #nc-android-overlay-root
+    .nc-cal-select-option {
+    min-height: 48px !important;
+    touch-action: manipulation !important;
+}
+
+/* ── Settings: mobile hierarchy and non-overlapping wallpaper controls. ── */
+
+body.nc-platform-android .nc-settings-backdrop {
+    box-sizing: border-box !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    padding: 0 !important;
+    place-items: stretch !important;
+    overflow: hidden !important;
+
+}
+
+body.nc-platform-android .nc-settings {
+    box-sizing: border-box !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+
+body.nc-platform-android .nc-settings__header {
+    box-sizing: border-box !important;
+    min-height: calc(
+        var(--nc-safe-top) +
+        58px
+    ) !important;
+
+    padding:
+        calc(var(--nc-safe-top) + 8px)
+        8px
+        8px
+        18px !important;
+}
+
+body.nc-platform-android .nc-settings__back {
+    width: var(--nc-touch-target) !important;
+    height: var(--nc-touch-target) !important;
+    min-width: var(--nc-touch-target) !important;
+    min-height: var(--nc-touch-target) !important;
+    touch-action: manipulation !important;
+}
+
+body.nc-platform-android .nc-settings__pages {
+    min-width: 0 !important;
+    min-height: 0 !important;
+}
+
+body.nc-platform-android .nc-settings__page {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+
+    scrollbar-width: none !important;
+
+    padding:
+        18px
+        16px
+        calc(26px + var(--nc-safe-bottom)) !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+}
+
+/*
+ * On a phone the settings ARE the screen, so they travel its whole width: a
+ * six-percent nudge reads as a flinch, not as a page arriving. The direction
+ * is the header arrow's, as everywhere else.
+ */
+body.nc-platform-android .nc-settings-backdrop > .nc-settings {
+    animation-name: nc-android-settings-push-in;
+}
+
+@keyframes nc-android-settings-push-in {
+    from {
+        opacity: 0;
+        transform: translate3d(100%, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/*
+ * The calendar is revealed by an edge that cannot drift from the panel's.
+ *
+ * Three things pulled against each other here. The panel is glass, so a grid
+ * switched on behind it tinted it for the length of the slide; a grid switched
+ * on late left bare wallpaper in the uncovered strip; and a solid panel turned
+ * the wallpaper off in a single frame, which was worse than either.
+ *
+ * Clipping the grid to the strip the panel had left was right in principle and
+ * wrong in practice: `clip-path` animates on the main thread while the panel's
+ * `transform` animates on the compositor. Two clocks, so the two edges drifted
+ * apart and the gap between them read as a seam crossing the screen — visible
+ * however well the durations and curves were matched, because they were never
+ * being stepped by the same thing.
+ *
+ * This is the same reveal built out of transforms alone. The container slides
+ * in from the left with its overflow hidden, and the grid inside slides the
+ * opposite way by exactly as much, so it stays put on screen while the
+ * container's edge uncovers it. Both are composited, both are driven by the
+ * same clock as the panel, and the edges cannot come apart.
+ */
+body.nc-settings-closing.nc-platform-android .nc-desktop-calendar {
+    overflow: hidden !important;
+    animation: nc-android-reveal-frame 240ms cubic-bezier(0.3, 0, 0.7, 1)
+        forwards;
+}
+
+body.nc-settings-closing.nc-platform-android .nc-layout {
+    opacity: 1;
+    animation: nc-android-reveal-content 240ms cubic-bezier(0.3, 0, 0.7, 1)
+        forwards;
+}
+
+@keyframes nc-android-reveal-frame {
+    from {
+        transform: translate3d(-100%, 0, 0);
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes nc-android-reveal-content {
+    from {
+        transform: translate3d(100%, 0, 0);
+    }
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/*
+ * The grid stays painted while it is hidden: at `opacity: 0` the compositor is
+ * free to stop painting the layer, and bringing it back would otherwise cost
+ * several frames of repainting a wallpaper, a grid and every event on it.
+ */
+body.nc-settings-open.nc-platform-android .nc-layout,
+body.nc-search-open.nc-platform-android .nc-layout {
+    will-change: opacity, transform;
+}
+
+/*
+ * On the way out the whole surface leaves in one piece.
+ *
+ * The backdrop is opaque here — it IS the screen — so fading it while the
+ * panel slid inside it meant sliding a page across a wall that was dissolving
+ * on its own: two movements, and the calendar showing through the middle of
+ * them. One slide to the right, against the arrow, uncovers the grid the way
+ * a sheet of paper does.
+ */
+body.nc-settings-closing.nc-platform-android .nc-settings-backdrop {
+    animation: nc-android-settings-push-out 240ms cubic-bezier(0.3, 0, 0.7, 1)
+        forwards;
+}
+
+body.nc-settings-closing.nc-platform-android
+    .nc-settings-backdrop
+    > .nc-settings {
+    animation: none;
+}
+
+@keyframes nc-android-settings-push-out {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(100%, 0, 0);
+    }
+}
+
+body.nc-platform-android .nc-settings__page,
+body.nc-platform-android .nc-settings__page--leaving {
+    animation-name: nc-android-settings-page-in;
+}
+
+body.nc-platform-android .nc-settings__page[data-depth="0"] {
+    animation-name: none;
+}
+
+@keyframes nc-android-settings-page-in {
+    from {
+        opacity: 0;
+        transform: translate3d(100%, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+body.nc-platform-android .nc-settings__page::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
+}
+
+/* La page d'apparence tient dans la largeur comme les autres : ses lignes
+   portent des curseurs et des champs, qui poussent sans cette borne. */
+body.nc-platform-android .nc-settings__appearance {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+@media (max-width: 360px) {
+    body.nc-platform-android .nc-android-month-button {
+        max-width: 34vw !important;
+    }
+}
+
+/* === NEO ANDROID STRUCTURAL UI V9 END === */
+
+/* === NEO ANDROID REACT WALLPAPER LAYER V8.4 START === */
+
+/*
+ * The visible Android wallpaper is now one real React element.
+ * Its inline filter is driven directly by React state.
+ */
+html.nc-platform-android {
+    background-color:
+        var(
+            --nc-bg-crust,
+            var(--background-primary)
+        ) !important;
+
+    background-image: none !important;
+}
+
+body.nc-platform-android {
+    position: relative !important;
+    isolation: isolate !important;
+
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+body.nc-platform-android::before,
+body.nc-platform-android::after,
+body.nc-platform-android
+    .nc-desktop::before,
+body.nc-platform-android
+    .nc-desktop--calendar::before,
+body.nc-platform-android
+    .nc-desktop-calendar::before {
+    content: none !important;
+    display: none !important;
+
+    background-image: none !important;
+}
+
+body.nc-platform-android
+    .nc-desktop,
+body.nc-platform-android
+    .nc-desktop--calendar,
+body.nc-platform-android
+    .nc-desktop-calendar {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+body.nc-platform-android
+    #nc-android-wallpaper-filter-layer {
+    display: none !important;
+}
+
+body.nc-platform-android
+    #nc-wallpaper-render-layer {
+    position: fixed !important;
+    z-index: 0 !important;
+    inset: -36px !important;
+
+    display: block !important;
+
+    pointer-events: none !important;
+
+    background-position:
+        center center !important;
+
+    background-repeat:
+        no-repeat !important;
+
+    background-size:
+        cover !important;
+
+    transform:
+        scale(1.04);
+
+    transform-origin:
+        center center;
+
+    will-change:
+        filter;
+
+    backface-visibility:
+        hidden;
+
+    -webkit-backface-visibility:
+        hidden;
+}
+
+body.nc-platform-android #root {
+    position: fixed !important;
+    z-index: 1 !important;
+    inset: 0 !important;
+
+    background-color:
+        transparent !important;
+
+    background-image:
+        none !important;
+}
+
+/* === NEO ANDROID REACT WALLPAPER LAYER V8.4 END === */
+
+/* === NEO ANDROID DRAWER GLASS V8.5 START === */
+
+/*
+ * The scrim must not paint under the drawer. It is a full-screen dimmer, so
+ * stacking it behind translucent glass darkened the panel to near-black and
+ * defeated the point of the glass. Starting it at the drawer's right edge
+ * keeps its two real jobs — dim the calendar side, catch the tap that closes
+ * the drawer — while the panel shows the wallpaper alone.
+ */
+body.nc-platform-android {
+    --nc-android-drawer-width: min(88vw, 360px);
+}
+
+body.nc-platform-android .nc-sidebar:not(.nc-sidebar-collapsed) {
+    width: var(--nc-android-drawer-width) !important;
+    max-width: var(--nc-android-drawer-width) !important;
+}
+
+body.nc-platform-android .nc-mobile-sidebar-scrim {
+    left: var(--nc-android-drawer-width) !important;
+    right: 0 !important;
+    width: auto !important;
+}
+
+/*
+ * One tint for the whole panel. The top bar and the day switcher used to paint
+ * their own opaque surface on top of the translucent drawer, which split the
+ * panel in two: a solid block at the top, glass below. Nothing scrolls behind
+ * them (the calendar list scrolls inside .nc-sidebar-section), so they can be
+ * fully transparent and let the drawer's single layer show through.
+ */
+body.nc-platform-android .nc-sidebar-top-bar,
+body.nc-platform-android .nc-android-day-switcher {
+    background: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* === NEO ANDROID DRAWER GLASS V8.5 END === */
+
+/* === NEO ANDROID FULL-HEIGHT EVENT SHEET V8.7 START === */
+
+/*
+ * Reference: Notion Calendar's Android event sheet.
+ *
+ *   - fills the screen: no wallpaper on the left, right or bottom;
+ *   - stops a visible gap below the status bar;
+ *   - content sits at the TOP, and the empty space underneath is exactly what
+ *     the keyboard slides into — so opening it compresses nothing;
+ *   - "View note" scrolls with the content instead of floating over it.
+ *
+ * These rules must carry the #id in the selector: the previous sheet layout is
+ * declared as `#nc-android-overlay-root .nc-event-popup !important`, which no
+ * class-only selector can override.
+ */
+body.nc-platform-android {
+    /* Air between the status bar and the sheet, measured on the reference. */
+    --nc-sheet-top-gap: 14px;
+}
+
+body.nc-platform-android #nc-android-overlay-root .nc-event-popup,
+body.nc-platform-android
+    #nc-android-overlay-root
+    .nc-event-popup.nc-event-popup--android-draft {
+    box-sizing: border-box !important;
+    position: fixed !important;
+    top: calc(
+        var(--nc-safe-top, 0px) + var(--nc-sheet-top-gap)
+    ) !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: 22px 22px 0 0 !important;
+    border-bottom: 0 !important;
+
+    /*
+     * This transform IS the sliding, and it used to say `none`.
+     *
+     * useSheetDrag writes --nc-sheet-offset onto this element frame by frame;
+     * that is the whole gesture. Killing the transform did not disable the
+     * drag — the listeners ran, the offset was written, and the sheet simply
+     * never moved. The panel read as fixed while quietly answering every touch.
+     *
+     * The rest of this block's intent is untouched: full width, opaque,
+     * content at the top so the keyboard fills the space underneath. It is
+     * laid out at its tall anchor and pushed down to its resting one, so both
+     * are the same box at two translations — nothing is resized mid-gesture.
+     *
+     * C'est cette déclaration-ci que la feuille lit vraiment, les deux plus
+     * haut étant battues par le `#id` du sélecteur : hors écran tant que le
+     * geste n'a rien écrit, pour la raison expliquée à la première d'entre
+     * elles.
+     */
+    --nc-sheet-rest-fallback: 100%;
+    transform: translate3d(
+        0,
+        var(
+            --nc-sheet-offset,
+            var(--nc-sheet-rest-offset, var(--nc-sheet-rest-fallback))
+        ),
+        0
+    ) !important;
+    transition: transform 300ms cubic-bezier(0.05, 0.7, 0.1, 1) !important;
+    will-change: transform;
+
+    /* The sheet itself scrolls, so the footer travels with the content. */
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+
+    /* Opaque like the reference: a full-screen sheet that still shows the grid
+       through it makes both unreadable. Glass belongs to small popovers. */
+    background: var(--background-primary) !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Header stays in place while the content scrolls under it (opaque, or the
+   scrolled rows would read through it). */
+body.nc-platform-android
+    #nc-android-overlay-root
+    .nc-event-popup
+    .nc-panel-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 3 !important;
+    flex: 0 0 auto !important;
+    background: var(--background-primary) !important;
+}
+
+/* Natural height, pinned to the top: the leftover space below is the keyboard's
+   room. `flex: 1` would have stretched the body and pushed the footer down. */
+body.nc-platform-android
+    #nc-android-overlay-root
+    .nc-event-popup
+    .nc-panel-body {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+body.nc-platform-android
+    #nc-android-overlay-root
+    .nc-event-popup
+    .nc-panel-foot {
+    flex: 0 0 auto !important;
+    margin-bottom: max(
+        12px,
+        var(--nc-safe-bottom, 0px)
+    ) !important;
+}
+
+/* === NEO ANDROID FULL-HEIGHT EVENT SHEET V8.7 END === */
+
+/* === NEO ANDROID DRAFT SHEET SIZING V8.8 START === */
+
+/*
+ * Une seule taille, et trois positions.
+ *
+ * Il y avait deux tailles ici, decidees par `:focus-within` : courte a
+ * l'ouverture pour laisser voir le brouillon sur la grille, pleine des qu'un
+ * champ prenait le curseur. La poignee fait mieux ce que cela cherchait — voir
+ * la grille sans fermer la feuille — et le faisait a contretemps : la feuille
+ * grandissait toute seule au premier appui dans un champ.
+ *
+ * La feuille a donc la hauteur de l'autre, et ce sont ses trois ancrages qui
+ * disent ce qu'on en voit. Le contenu qui depasse se lit en faisant defiler
+ * l'interieur.
+ */
+body.nc-platform-android
+    #nc-android-overlay-root
+    .nc-event-popup.nc-event-popup--android-draft {
+    top: auto !important;
+    height: min(92dvh, 780px) !important;
+    max-height: none !important;
+}
+
+/* The sheet reaches the screen edge, so its scrolling content must stop above
+   the system navigation bar — otherwise the last visible row is cut in half by
+   it. Padding on the scroller, not a shorter sheet: the surface still fills the
+   screen. */
+body.nc-platform-android #nc-android-overlay-root .nc-event-popup {
+    padding-bottom: var(--nc-safe-bottom, 0px) !important;
+}
+
+/* Rien au focus.
+   La feuille grandissait quand un champ prenait le curseur, en se re-ancrant
+   par le HAUT : deux mecanismes decidaient de sa taille, celui-ci et la
+   poignee, et au milieu la feuille se retrouvait posee a 331 px du haut avec
+   248 px de hauteur — un panneau coupe, le calendrier visible dessous. C'est
+   la poignee qui decide, maintenant, et elle seule. */
+
+@media (prefers-reduced-motion: reduce) {
+    body.nc-platform-android
+        #nc-android-overlay-root
+        .nc-event-popup.nc-event-popup--android-draft {
+        transition: none;
+    }
+}
+
+/* === NEO ANDROID DRAFT SHEET SIZING V8.8 END === */
+
+/* === NEO ANDROID AGENDA SHEET V8.9 START === */
+
+/*
+ * The bottom bar becomes a pull-up panel,
+like the reference: collapsed it
+ * announces the next event,
+expanded it lists what is left today. A grip on
+ * top makes the affordance visible instead of leaving it to be guessed.
+ */
+/*
+ * The dock is a fixed-height grid row (see "participates in layout" above),
+so
+ * expanding it cannot rely on max-height alone: its `height` has to grow too,
+* and the grid row must not push the grid off-screen. Collapsed it keeps the
+ * dock height; expanded it becomes an overlay panel anchored to the bottom {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    padding: 0 0 var(--nc-safe-bottom, 0px) !important;
+}
+
+/* The standalone floating "+" is already hidden on Android (the dock carries
+   its own), so the expanded panel has nothing to hide. */
+
+/* === NEO ANDROID AGENDA SHEET V8.9 END === */
+
+/* Week number next to the month, from the reference's app bar. */
+body.nc-platform-android .nc-android-week-label {
+    /* Shrinkable too, and the smaller of the two, so a bar that runs out of
+       room takes it from here before it takes it from the month. */
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    /* Clear of the month button, which carries its own chevron on the right.
+       The bar's own gap adds to this. */
+    margin-left: 8px;
+    color: var(--nc-text-faint, #6c7086);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/*
+ * Search, promoted.
+ *
+ * The magnifier used to sit next to a side panel that listed a calendar's whole
+ * contents. That panel is gone from the phone — it was a second column on a
+ * screen with room for one — so searching is now the only way to reach a
+ * particular event by name, and it gets the screen rather than a small box
+ * floating in the middle of it.
+ *
+ * Laid out from Notion Calendar's own search: a rounded field with a Cancel
+ * beside it, then matches grouped under the day they fall on, each one a card
+ * with its calendar's colour down the left edge. Theirs sits on a flat dark
+ * slab; ours is glass, so the wallpaper stays where it always is.
+ */
+/*
+ * Only the wallpaper behind, as when the settings open: the search screen is
+ * glass, and the grid was reading straight through it. The grid dims over a
+ * quarter of a second rather than being cut, so tapping the magnifier reads as
+ * the calendar stepping back, not as the app being replaced.
+ */
+body.nc-search-open.nc-platform-android .nc-layout {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+/* Back instantly on the way out, as when the settings close: the calendar was
+   never gone, only covered, and the search screen fades off a grid that is
+   already there. */
+body.nc-search-closing.nc-platform-android .nc-layout {
+    opacity: 1;
+    transition: none;
+}
+
+body.nc-search-closing.nc-platform-android .nc-search-screen {
+    animation: nc-android-search-out 220ms cubic-bezier(0.3, 0, 0.7, 1) forwards;
+    pointer-events: none;
+}
+
+body.nc-platform-android .nc-search-screen {
+    padding: 0 !important;
+    align-items: stretch !important;
+
+    /*
+     * Translucent, but not blurred.
+     *
+     * A backdrop-filter over the whole screen has to be recomputed from
+     * whatever is behind it on every frame — and what was behind it was the
+     * calendar, mid-fade. Blurring a moving picture full-screen is what made
+     * the grid stutter on its way out, where the settings, which are opaque
+     * here and have nothing to blend, glide. Once the grid has faded there is
+     * only the wallpaper left underneath, and blurring a still image nobody
+     * can see through the tint buys nothing.
+     */
+    background: color-mix(
+        in srgb,
+        var(--background-primary) 78%,
+        transparent
+    ) !important;
+
+    animation: nc-android-search-in 260ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+body.nc-platform-android .nc-search-screen__panel {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100dvh !important;
+    max-height: none !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    padding: var(--nc-mobile-safe-top) var(--nc-mobile-safe-right) 0
+        var(--nc-mobile-safe-left) !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body.nc-platform-android .nc-search-screen__bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+    padding: 10px 16px 12px;
+}
+
+body.nc-platform-android .nc-search-screen__field {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 44px;
+    padding: 0 10px 0 12px;
+    border-radius: 12px;
+    background: color-mix(
+        in srgb,
+        var(--background-modifier-form-field) 78%,
+        transparent
+    );
+}
+
+body.nc-platform-android .nc-search-screen__glass {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--nc-text-faint, var(--text-faint));
+}
+
+body.nc-platform-android .nc-search-screen__field .nc-command-palette-input {
+    min-width: 0;
+    flex: 1;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    font-size: 17px !important;
+}
+
+/* A round grey button inside the field, not a bare glyph: it has to be worth
+   aiming at with a thumb. */
+body.nc-platform-android .nc-search-screen__clear {
+    width: 26px;
+    height: 26px;
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--background-primary);
+    background: color-mix(
+        in srgb,
+        var(--nc-text-faint, var(--text-faint)) 72%,
+        transparent
+    );
+    touch-action: manipulation;
+}
+
+body.nc-platform-android .nc-search-screen__cancel {
+    flex: 0 0 auto;
+    padding: 8px 2px;
+    border: 0;
+    color: var(--nc-text-primary, var(--text-normal));
+    background: transparent;
+    font-size: 16px;
+    touch-action: manipulation;
+}
+
+body.nc-platform-android .nc-search-screen__results {
+    min-height: 0;
+    flex: 1;
+    padding: 4px 16px max(20px, calc(var(--nc-mobile-safe-bottom) + 12px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+body.nc-platform-android .nc-search-screen__day + .nc-search-screen__day {
+    margin-top: 22px;
+}
+
+body.nc-platform-android .nc-search-screen__date {
+    margin: 0 0 10px 2px;
+    color: var(--nc-text-primary, var(--text-normal));
+    font-size: 15px;
+    font-weight: 650;
+}
+
+/* The calendar's colour is a bar down the left edge rather than a dot: at this
+   size a dot reads as a bullet point, and the card has no other border. */
+body.nc-platform-android .nc-search-screen__card {
+    box-sizing: border-box;
+    width: 100%;
+    display: grid;
+    gap: 10px;
+    margin: 0 0 8px;
+    padding: 13px 14px 13px 18px;
+    border: 0;
+    border-left: 4px solid var(--nc-search-color, var(--nc-accent));
+    border-radius: 10px;
+    background: color-mix(
+        in srgb,
+        var(--background-secondary) 62%,
+        transparent
+    );
+    text-align: left;
+    touch-action: manipulation;
+}
+
+body.nc-platform-android .nc-search-screen__card:active {
+    background: var(--background-modifier-hover);
+}
+
+body.nc-platform-android .nc-search-screen__title {
+    overflow: hidden;
+    color: var(--nc-text-secondary, var(--text-muted));
+    font-size: 15px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.nc-platform-android .nc-search-screen__meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+body.nc-platform-android .nc-search-screen__time {
+    color: var(--nc-text-primary, var(--text-normal));
+    font-size: 15px;
+}
+
+body.nc-platform-android .nc-search-screen__duration {
+    color: var(--nc-text-faint, var(--text-faint));
+    font-size: 15px;
+}
+
+body.nc-platform-android .nc-search-screen .nc-command-palette-empty {
+    padding: 28px 4px;
+    text-align: left;
+    font-size: 15px;
+}
+
+@keyframes nc-android-search-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -12px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Its own keyframes, not the arrival reversed: a finished animation does not
+   restart when only its direction changes, so `reverse` would jump the screen
+   straight to its end state instead of playing anything. */
+@keyframes nc-android-search-out {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(0, -12px, 0);
+    }
+}
+
+/* === NEO ANDROID DRAWER GESTURE V10 START === */
+
+/*
+ * The drawer follows the finger. useDrawerSwipe writes transform directly on
+ * this one composited element; React only hears the two resting states.
+ */
+
+body.nc-platform-android .nc-sidebar {
+    /* The drag writes this transform straight onto the element; the value here
+       is only the resting state. Driving it from a custom property on <body>
+       cost a style invalidation of the entire document per frame. */
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    z-index: 90 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: var(--nc-android-drawer-width) !important;
+    max-width: var(--nc-android-drawer-width) !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+    transform: translate3d(-100%, 0, 0);
+
+    /* Promoted once and for all. Asking for the layer only when the finger
+       lands means paying for the promotion during the very frames that have to
+       stay smooth. */
+    will-change: transform;
+
+    /* Opening from the button has to travel the same distance as a drag; the
+       old 24px nudge read as the panel simply appearing. The curve decelerates
+       hard at the end — a panel this size arriving in a straight line reads as
+       a jump, however long it takes. */
+    /* One transition owns button, scrim and gesture changes. The old entry
+       keyframe was re-applied when nc-drawer-gesture disappeared, which made
+       the drawer visibly enter a second time after some gestures. */
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        transform 300ms cubic-bezier(0.05, 0.7, 0.1, 1),
+        visibility 0s linear 300ms;
+
+    /* Opaque on purpose. Translucency meant the calendar showed through the
+       panel, which had to be cut out underneath it, and a backdrop blur that
+       had to be re-rendered on every frame it moved. A solid layer is simply
+       painted once and slid: nothing to blend, nothing to repaint.
+
+       --background-secondary and not --nc-bg-secondary: the latter is
+       redefined on .nc-desktop--calendar as 58% of the former over
+       transparent, so asking for it here kept the panel see-through however
+       opaque the fallback was — the fallback never applies to a variable that
+       is defined. */
+    background: var(--background-secondary, #181825) !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.nc-platform-android .nc-sidebar:not(.nc-sidebar-collapsed) {
+    transform: translate3d(0, 0, 0);
+    visibility: visible;
+    pointer-events: auto;
+    background: var(--background-secondary, #181825) !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition:
+        transform 300ms cubic-bezier(0.05, 0.7, 0.1, 1),
+        visibility 0s linear 0s;
+}
+
+/* While a finger is down the panel must sit exactly where the finger is; a
+   transition would drag it along a step behind. */
+/* A gesture keeps the closed panel visible while its inline transform brings
+   it under the finger. */
+body.nc-platform-android.nc-drawer-gesture .nc-sidebar {
+    visibility: visible;
+}
+
+body.nc-platform-android.nc-drawer-dragging .nc-sidebar {
+    transition: none !important;
+}
+
+/*
+ * The dimmer covers the calendar to the right of the panel and follows it as it
+ * slides. It stays light: the grid, the events and the now-line have to remain
+ * readable behind it — that is the whole point of not hiding them any more.
+ */
+body.nc-platform-android .nc-mobile-sidebar-scrim {
+    /* Fixed, never animated: left is a layout property, so moving it forced a
+       reflow of the page on every frame of the drag. Only the opacity, which
+       the compositor handles alone, follows the panel. */
+    left: var(--nc-android-drawer-width) !important;
+    right: 0 !important;
+    width: auto !important;
+
+    /* Invisible on purpose: it is only here to catch the tap that closes the
+       drawer. Painting it was what drew a visible edge down the screen — a
+       rectangle covering the calendar but neither the navigation bar nor the
+       floating button, so it read as a pane of glass laid on top. The dimming
+       is done by the calendar itself, below. */
+    background: transparent !important;
+    opacity: 1;
+
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/*
+ * The calendar dims as the drawer comes out.
+ *
+ * This used to be `filter: brightness()` on .nc-main. A filter is recomputed
+ * from the element's own pixels, so every frame of the drag repainted the whole
+ * grid — wallpaper, hour lines, every event — and the panel stuttered against a
+ * screen that could not keep up with it. A black overlay whose opacity changes
+ * is handled by the compositor alone: nothing is repainted, the layer is just
+ * blended at a different strength.
+ *
+ * It lives inside .nc-main, which owns its own stacking context, so it dims the
+ * grid without ever reaching the drawer or the scrim above it.
+ */
+body.nc-platform-android .nc-main::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    background: #000;
+    /* The drag writes this property frame by frame; 0 is the resting state. */
+    opacity: var(--nc-drawer-dim, 0);
+    transition: opacity 300ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+body.nc-platform-android .nc-layout--sidebar-open .nc-main {
+    --nc-drawer-dim: 0.4;
+}
+
+body.nc-platform-android.nc-drawer-dragging .nc-main::after {
+    transition: none !important;
+}
+
+/*
+ * Nothing dims the calendar while a full-screen surface is over it.
+ *
+ * The settings are opened from the drawer, and closing them closes the drawer
+ * too — so the drawer's dimming veil was fading out over its own 300ms right
+ * as the settings slid away, and the grid came back visibly darkened before
+ * brightening. Nobody ever saw that drawer close; its veil has nothing to
+ * animate. It is simply not there, and it gets there without a transition.
+ */
+body.nc-settings-open.nc-platform-android .nc-main,
+body.nc-settings-closing.nc-platform-android .nc-main,
+body.nc-search-open.nc-platform-android .nc-main,
+body.nc-search-closing.nc-platform-android .nc-main {
+    --nc-drawer-dim: 0 !important;
+}
+
+body.nc-settings-open.nc-platform-android .nc-main::after,
+body.nc-settings-closing.nc-platform-android .nc-main::after,
+body.nc-search-open.nc-platform-android .nc-main::after,
+body.nc-search-closing.nc-platform-android .nc-main::after {
+    transition: none !important;
+}
+
+/* With the hamburger gone the remaining buttons would slide to the left edge. */
+body.nc-platform-android .nc-sidebar-top-bar {
+    justify-content: flex-end !important;
+}
+
+/* The hamburger is never hidden. Keying it on .nc-layout--sidebar-open made it
+   vanish on the first pixel of a drag — React marks the drawer open as soon as
+   the gesture commits, long before the panel has covered anything. Once the
+   panel is fully out it hides the button on its own. */
+
+@media (prefers-reduced-motion: reduce) {
+    body.nc-platform-android .nc-sidebar,
+    body.nc-platform-android .nc-mobile-sidebar-scrim {
+        transition: none !important;
+    }
+}
+
+/*
+ * Date badge. Measured against Notion Calendar: a small square carrying a large
+ * figure, not the reverse. It reads today's number and turns to the accent
+ * colour as soon as today is off screen, in either direction.
+ */
+body.nc-platform-android .nc-android-appbar button.nc-android-date-badge {
+    position: relative;
+
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+
+    border-radius: 9px !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: var(--nc-text-primary, #cdd6f4) !important;
+}
+
+/* The badge is now smaller than a finger; this restores a 48px target without
+   making the visible square any bigger. */
+body.nc-platform-android
+    .nc-android-appbar
+    button.nc-android-date-badge::after {
+    content: "";
+    position: absolute;
+    inset: -9px -8px;
+}
+
+body.nc-platform-android
+    .nc-android-appbar
+    button.nc-android-date-badge[data-today-state="back"],
+body.nc-platform-android
+    .nc-android-appbar
+    button.nc-android-date-badge[data-today-state="forward"] {
+    background: #f5544f !important;
+    color: #ffffff !important;
+}
+
+body.nc-platform-android
+    .nc-android-appbar
+    button.nc-android-date-badge:active {
+    transform: scale(0.94);
+}
+
+/*
+ * One muted grey for every secondary label. The timezone, the week number and
+ * the hour labels sat a step fainter than a weekday name like "Sat", which made
+ * them look switched off rather than secondary.
+ */
+body.nc-platform-android .nc-tz-primary,
+body.nc-platform-android .nc-android-week-label,
+/*
+ * The grid's text, outdoors.
+ *
+ * This is the phone the app is actually used on, in sunlight, with a
+ * wallpaper behind a deliberately transparent grid. A theme's --text-muted
+ * was chosen against an opaque panel and has nothing left to give here; both
+ * Google Calendar and Notion stay readable in the same light because both
+ * sit on a solid fill, which this grid gives up on purpose.
+ *
+ * So: lifted ink, and a shadow so the contrast does not depend on which part
+ * of the wallpaper a glyph happens to land on.
+ */
+body.nc-platform-android .nc-timegrid-hour-label,
+body.nc-platform-android .nc-tz-label,
+body.nc-platform-android .nc-timegrid-header,
+body.nc-platform-android .nc-timegrid-header-day,
+body.nc-platform-android .nc-timegrid-header-date:not(.nc-today-date) {
+    color: var(--nc-text-legible, #dfe4f5) !important;
+    text-shadow: var(
+        --nc-legible-shadow,
+        0 1px 2px rgba(0, 0, 0, 0.62)
+    ) !important;
+}
+
+/* === NEO ANDROID DRAWER GESTURE V10 END === */
+
+/* ── Calendar events panel, sliding in from the left ─────────
+   It is opened from the drawer, one calendar at a time, so it arrives by the
+   same edge and sits directly ON TOP of it — same width, same side. Closing it
+   slides it back the way it came and uncovers the list it was chosen from,
+   which is what a phone's back gesture means everywhere else.
+
+   It leaves a strip of calendar showing, exactly as the drawer does, and that
+   strip closes it. That strip is also why this is not a full-width panel: the
+   reason it was switched off on Android was a list with no way out, and one
+   control is one too few to depend on. */
+
+body.nc-platform-android .nc-cep-slot {
+    position: fixed;
+    inset: 0;
+    width: auto !important;
+    /* Above the drawer (90), which stays open underneath it. */
+    z-index: 95;
+    pointer-events: none;
+}
+
+/* Closed, nothing here may take a tap meant for the calendar underneath. */
+body.nc-platform-android .nc-cep-slot:not(.nc-cep-open) {
+    visibility: hidden;
+}
+
+body.nc-platform-android .nc-cep-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.42);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms cubic-bezier(0.2, 0, 0, 1);
+    will-change: opacity;
+}
+
+body.nc-platform-android .nc-cep-slot.nc-cep-open .nc-cep-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+body.nc-platform-android .nc-cep-slot .nc-cep {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    /* The drawer's own width: the two are the same panel, one over the other,
+       and a mismatch would leave a sliver of the drawer showing down the side. */
+    width: var(--nc-android-drawer-width);
+    max-height: none;
+    border-radius: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
+    /* Comme le drawer sous lui, et pour la meme raison : ces 50 px de noir
+       faisaient la meme trainee, dans l'autre sens. */
+    box-shadow: none;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    touch-action: pan-y;
+    transform: translate3d(-100%, 0, 0);
+    transition: transform 260ms cubic-bezier(0.2, 0, 0, 1);
+    will-change: transform;
+}
+
+body.nc-platform-android .nc-cep-slot.nc-cep-open .nc-cep {
+    transform: translate3d(0, 0, 0);
+}
+
+/* Only one veil over the calendar at a time.
+   The drawer dims the grid while it is out, and this panel's own backdrop dims
+   everything it does not cover. Both at once darkened the strip of calendar
+   beside the panel to nearly black — and that strip is the way out. The
+   drawer's share fades back in by itself as the panel slides off it.
+   Declared after the rule it overrides, which it matches for specificity. */
+body.nc-platform-android .nc-layout--panel-open .nc-main {
+    --nc-drawer-dim: 0;
+}
+
+/* The status bar is what used to hide the top of this header. This padding is
+   the whole reason the panel is usable here.
+
+   The menus hang from the bottom of the header and are positioned against the
+   panel, so they have to be told where that bottom moved to: 12px of padding
+   above and 10px below a row of 40px buttons, plus the border, plus whatever
+   the status bar takes. Left unsaid, the filters menu opened on top of the
+   button that opened it. */
+body.nc-platform-android .nc-cep-header {
+    padding-top: calc(12px + var(--nc-mobile-safe-top, 0px));
+}
+
+body.nc-platform-android .nc-cep {
+    --cep-header-height: calc(63px + var(--nc-mobile-safe-top, 0px));
+}
+
+/* The hint that follows a card being dragged out of the panel sits 24px from
+   the bottom of the screen, which on a phone is behind the navigation bar. */
+body.nc-platform-android .nc-panel-drag-hint {
+    bottom: calc(24px + var(--nc-mobile-safe-bottom, 0px));
+}
+
+/* The bubble showing a link's full address, opaque.
+   96% of a colour and a blur reads as a tint on a desktop's flat background.
+   Here it sits over the event sheet, which sits over a photo, and the rows
+   underneath came straight through it — "Statut / À faire" was legible
+   through the address. Same treatment the sheet itself already has. */
+body.nc-platform-android .nc-linked-file-tooltip {
+    /* `--background-primary`, and not `--nc-bg-secondary`: the --nc-* variables
+       are deliberately left EMPTY on Android so surfaces elsewhere can show the
+       wallpaper through them. Naming one here painted nothing at all, which is
+       why this bubble stayed see-through after being told not to be. Every
+       other opaque surface on this platform uses the Obsidian variable
+       directly, and so does this one now. */
+    background: var(--background-primary, #11131d) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+body.nc-platform-android .nc-cep-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+}
+
+body.nc-platform-android .nc-cep-body {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: calc(16px + var(--nc-mobile-safe-bottom, 0px));
+    overscroll-behavior: contain;
+}
+
+/* ── The event sheet is opaque here ──────────────────────────
+   The panel is a ~90% "glass" over a blur, which reads as a subtle tint on a
+   desktop's flat background. Over a photo wallpaper on a phone it just reads as
+   see-through — the city skyline came straight through the sheet resting at the
+   bottom of the screen, and a surface you can read the wallpaper through does
+   not look like a surface.
+
+   The draft variant was already forced opaque; this is the same treatment for
+   an existing event, which had been left behind. */
+
+body.nc-platform-android .nc-event-popup {
+    background: var(--background-primary) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* While a finger is down the sheet must sit exactly where the finger is; a
+   transition would drag it a step behind. Carries the #id, because the layout
+   it overrides is itself declared with one — a class-only selector loses. */
+body.nc-sheet-dragging.nc-platform-android
+    #nc-android-overlay-root
+    .nc-event-popup,
+body.nc-sheet-dragging.nc-platform-android
+    #nc-android-overlay-root
+    .nc-event-popup.nc-event-popup--android-draft {
+    transition: none !important;
+}
+
+/* ── Back to a plain "+" ─────────────────────────────────────
+   The bottom dock announced the next event and carried a "+". It is gone, and
+   the floating button it had replaced comes back — it was still in the markup
+   all along, only hidden.
+
+   Google Calendar makes the same call. Its "+" then asks Event / Task /
+   Birthday, which we do NOT copy: Google has to ask up front because its tasks
+   live in a different app and can never change kind afterwards. Here the choice
+   is a row inside the panel, made later and reversible, so the button has
+   nothing to ask. It just opens the panel. */
+
+body.nc-platform-android .nc-mobile-new-event {
+    display: grid !important;
+}
+
+/* Less rounded, and unmistakably the accent.
+
+   The "+" you saw before this was the dock's own button: a translucent grey
+   circle. This one is a rounded square on a solid fill, at the 16px Google
+   gives a 56px button — squarer than a squircle, still soft.
+
+   The blue needs no matching: --nc-accent is the same variable the settings
+   toggles turn on with, so the two cannot drift apart. Stated with the fallback
+   dropped, since anything that left the variable unset would be a theme bug
+   worth seeing rather than papering over. */
+
+body.nc-platform-android .nc-mobile-new-event {
+    border-radius: 16px !important;
+    background: var(--nc-accent) !important;
+    color: var(--nc-accent-text, #fff) !important;
+}
+
+/* ── Room to scroll past the last hour ───────────────────────
+   The grid stopped dead at the bottom of 23:00, so the final hour of the day
+   sat behind the system navigation bar and no amount of scrolling brought it
+   out. Google Calendar reserves that room; this matches it.
+
+   Two earlier attempts at this reserve — 78px for the old dock, then 12px when
+   the dock went — were both written WITHOUT `!important`, while the layout
+   block above resets the scroller with `padding: 0 !important`. Neither ever
+   applied, which is why the grid has always ended flush against the last hour.
+   This one carries the flag it needs to count.
+
+   Sized as the navigation bar plus a few pixels, and nothing more. The grid
+   already contains its 24 hours; the only thing missing was clearance so that
+   midnight is not drawn behind the system bar. Reserving a whole extra hour on
+   top of that — the first attempt at this — left an empty band under midnight
+   instead.
+
+   No floor under the safe-area value on purpose: where the inset is 0 the app
+   is not drawing beneath the bar at all, so a few pixels are all that is
+   needed. The reserve follows the device rather than guessing at it. */
+
+body.nc-platform-android .nc-main-scroller,
+body.nc-platform-android .nc-left-rail-window {
+    padding-bottom: calc(var(--nc-mobile-safe-bottom, 0px) + 10px) !important;
+}
+
+/* ── The press has to be felt ────────────────────────────────
+   The button already shrank to 0.94 while held, with nothing to carry it
+   there: it snapped down and snapped back, which reads as a glitch rather than
+   as a press. Quick down, slower up — the release is what confirms the tap
+   landed, so it is the half worth seeing.
+
+   Only transform and box-shadow move here, so this stays on the compositor. */
+
+body.nc-platform-android .nc-mobile-new-event {
+    transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1),
+        box-shadow 260ms ease !important;
+}
+
+body.nc-platform-android .nc-mobile-new-event:active {
+    transition: transform 90ms ease-out !important;
+}
+
+/* ── The calendar's event list is never see-through ──────────
+   It inherited --cep-bg, which resolves through the theme to a translucent
+   surface — fine as a column beside the grid on a desktop, wrong as a panel
+   ON TOP of it here: the grid's own events read straight through the list of
+   events, and neither is legible.
+
+   Same treatment as the event sheet and the header before it. Anything that
+   covers the calendar rather than sitting beside it has to be opaque. */
+
+/* La meme surface que le drawer, et pas seulement une surface opaque.
+   Le panneau s'ouvre DEPUIS le drawer, a la meme largeur, sur le meme bord, et
+   se pose dessus : deux couleurs differentes pour un seul geste, et l'on croit
+   avoir change d'ecran. Mesure sur l'emulateur avant ce correctif — drawer
+   rgb(21, 21, 34), panneau rgb(27, 27, 44) — parce que celui-ci demandait la
+   surface primaire du theme la ou le drawer demande la secondaire.
+
+   `--background-secondary` comme le drawer, donc, et pour la meme raison que
+   la regle du drawer le dit plus haut : `--nc-bg-secondary` est redefinie sur
+   .nc-desktop--calendar a 58 % de celle-ci sur du transparent, et le repli ne
+   s'applique jamais a une variable qui EST definie. */
+body.nc-platform-android .nc-cep-slot .nc-cep,
+body.nc-platform-android .nc-cep-slot .nc-cep-header,
+body.nc-platform-android .nc-cep-slot .nc-cep-body {
+    background: var(--background-secondary, #181825) !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* The popup's own entry animation is for a popover anchored to a click: it
+   scales up from a corner and fades. A sheet does neither — it comes up from
+   the edge it lives on. Left in place its keyframes also fight the sheet
+   transform for the same property, so the slide is the single entry now. */
+
+body.nc-platform-android .nc-event-popup,
+body.nc-platform-android #nc-android-overlay-root .nc-event-popup {
+    animation: none !important;
+}
+
+
+/* NEO_NOTION_PANEL_REFRESH_ANDROID_V1_START */
+body.nc-platform-android .nc-panel-title-row {
+    box-sizing: border-box;
+    min-height: 44px;
+    margin: 0 10px 8px;
+    padding: 6px 8px;
+    gap: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body.nc-platform-android .nc-panel-title-row:hover {
+    border-color: var(--nc-border);
+    background: transparent !important;
+}
+
+body.nc-platform-android .nc-panel-title-row:focus-within {
+    border-color: transparent;
+    background: var(--nc-bg-hover) !important;
+}
+
+body.nc-platform-android .nc-panel-title-input,
+body.nc-platform-android .nc-event-popup.nc-event-popup-draft .nc-panel-title-input {
+    width: 100%;
+    min-height: 30px !important;
+    padding: 0;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    line-height: 1.25;
+}
+
+body.nc-platform-android .nc-panel-title-input::placeholder {
+    font-weight: 400;
+}
+
+body.nc-platform-android .nc-panel-kind-trigger {
+    min-height: 40px;
+    padding: 7px 8px;
+    font-size: 13px;
+}
+
+body.nc-platform-android .nc-panel-kind-option {
+    min-height: 44px;
+    padding: 9px 10px;
+}
+
+body.nc-platform-android .nc-scope-dialog {
+    width: min(380px, calc(100vw - 20px));
+    padding: 14px;
+}
+
+body.nc-platform-android .nc-scope-choice-btn,
+body.nc-platform-android .nc-scope-cancel-btn {
+    min-height: 46px;
+}
+/* NEO_NOTION_PANEL_REFRESH_ANDROID_V1_END */
+
+/* NEO_PANEL_ICON_COLUMN_ANDROID_V1_START
+ * La colonne d'icones du panneau tient a 16 px du bord de la ligne. Sur le
+ * telephone, `.nc-panel-row` prend en plus 10 px de marge de chaque cote — et
+ * ces deux blocs-la n'en sont pas : la rangee Toute la journee / Repeter, qui
+ * est une grille a elle, et la description, qui garde sa marge de bureau.
+ * Sans ces deux lignes, la feuille rendrait sur le telephone exactement le
+ * defaut qu'on vient de corriger sur le bureau.
+ */
+body.nc-platform-android .nc-panel-date-options {
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+/* La case du glyphe mesure 22 px sur le telephone et non 20 : les quatre qui
+   composent la colonne doivent grandir ensemble, sinon la pastille du
+   calendrier, la cloche et le soleil retombent un pixel a cote de l'horloge. */
+body.nc-platform-android .nc-panel-date-option-icon,
+body.nc-platform-android .nc-panel-reminders-icon,
+body.nc-platform-android .nc-cal-select-swatch {
+    width: 22px;
+    flex-basis: 22px;
+}
+
+body.nc-platform-android .nc-panel-body .nc-panel-row.nc-panel-row-desc {
+    margin-left: 10px;
+    margin-right: 10px;
+}
+/* NEO_PANEL_ICON_COLUMN_ANDROID_V1_END */
+
+/* NEO_PANEL_SECTION_RULE_ANDROID_V1_START
+ * La ligne qui sépare deux blocs part de la colonne d'icônes.
+ *
+ * Référence : la feuille d'évènement de Notion Calendar, mesurée sur la capture
+ * du 2026-09-07. Le trait y commence exactement au bord gauche des glyphes —
+ * les deux tombent au même pixel, 41, pour un panneau qui commence à 25 — et
+ * court jusqu'au bord droit. Le nôtre allait d'un bord à l'autre et découpait
+ * la feuille en tranches ; parti de la colonne d'icônes, il ne sépare plus que
+ * ce qui est écrit.
+ *
+ * 26 px, c'est là que commence la case du glyphe : les 10 px de marge que
+ * `.nc-panel-row` prend sur le téléphone, plus les 16 px de son remplissage.
+ * Un test tient cette addition, sans quoi déplacer la colonne laisserait le
+ * trait derrière elle.
+ *
+ * La bordure reste en place, transparente : c'est elle qui porte le pixel de
+ * hauteur séparant les blocs, et le trait se peint par-dessus. La retirer
+ * remonterait tout le contenu d'un pixel.
+ */
+body.nc-platform-android .nc-panel-title-row + .nc-panel-section,
+body.nc-platform-android .nc-panel-section + .nc-panel-section {
+    position: relative;
+    border-top-color: transparent;
+}
+
+body.nc-platform-android .nc-panel-title-row + .nc-panel-section::before,
+body.nc-platform-android .nc-panel-section + .nc-panel-section::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: 0;
+    left: 26px;
+    height: 1px;
+    background: var(--nc-border);
+    pointer-events: none;
+}
+/* NEO_PANEL_SECTION_RULE_ANDROID_V1_END */
+
+/* ── ICS links panel on Android ───────────────────────────────────────
+   Same 22px icon column as the rest of the phone's chrome, a full-width
+   sheet rather than a centered dialog, and the add form stacked into one
+   column — three fields side by side on a phone-width row is how the URL
+   field used to end up a handful of characters wide. */
+body.nc-platform-android .nc-ics-panel {
+    width: min(480px, 100%);
+    max-height: 92vh;
+    padding: 14px;
+    border-radius: 20px;
+}
+
+body.nc-platform-android .nc-ics-panel__icon,
+body.nc-platform-android .nc-ics-feed-row__icon {
+    width: 22px;
+    flex-basis: 22px;
+}
+
+body.nc-platform-android .nc-ics-panel__add-form {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+body.nc-platform-android .nc-ics-panel__add-form input,
+body.nc-platform-android .nc-ics-panel__add-form button {
+    flex-basis: auto;
+    width: 100%;
+}
+
+body.nc-platform-android .nc-ics-feed-row {
+    padding: 10px;
+}
+
+body.nc-platform-android .nc-ics-feed-row__frequency {
+    flex: 1 1 100%;
+}
+
+
+/* ── Par quelle carte le lieu s'ouvre ─────────────────────────
+ *
+ * Sur l'ordinateur, le menu pend sous la rangee du lieu. Ici il monte du bas,
+ * pleine largeur, arrondi en haut seulement : c'est la forme qu'Android donne
+ * a tout ce qui propose un choix, et un menu pose au milieu de la fiche se
+ * lisait comme une piece rapportee du web. Le contenu, lui, ne change pas.
+ */
+body.nc-platform-android .nc-panel-maps-sheet {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: 70vh;
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 16px 16px 0 0;
+    background: var(--background-secondary);
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 45%);
+}
+
+/* Le voile passe sous la feuille et au-dessus de la fiche. Entre les deux, il
+   avalerait les touchers de la feuille elle-meme. */
+body.nc-platform-android .nc-panel-maps-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 10039;
+    background: rgb(0 0 0 / 45%);
+}
+
+body.nc-platform-android .nc-panel-maps-sheet {
+    z-index: 10040;
+}
+
+/* La poignee : elle ne sert a rien qu'a dire d'ou la feuille vient, ce qui
+   suffit a la faire lire comme une feuille et non comme un menu tombe la. */
+body.nc-platform-android .nc-panel-maps-sheet::before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 4px;
+    margin: 0 auto 8px;
+    border-radius: 2px;
+    /* L'encre du texte, eteinte : `--nc-border` sortait a un cheveu du fond de
+       la feuille — mesure sur l'emulateur, la poignee ne se voyait pas. Prise
+       sur `currentColor`, elle suit le theme au lieu de parier sur le sien. */
+    background: currentColor;
+    opacity: 0.28;
+}
+
+body.nc-platform-android .nc-panel-maps-heading {
+    padding: 4px 20px 8px;
+}
+
+/* 48 px de haut : la cible qu'Android demande pour ce qu'on touche. Les 30 px
+   du menu de bureau vont a la souris, pas au pouce. */
+body.nc-platform-android .nc-panel-maps-option {
+    gap: 14px;
+    min-height: 48px;
+    padding: 8px 20px;
+    border-radius: 0;
+    font-size: 15px;
+}
+
+body.nc-platform-android .nc-panel-maps-icon {
+    width: 28px;
+    height: 28px;
+}

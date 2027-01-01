@@ -1,0 +1,12 @@
+{
+  "name": "des coordonnees dans le lieu ne nomment pas le point",
+  "fn": "location.destination",
+  "input": {
+    "location": "46.12,3.46",
+    "geo": "46.12,3.46"
+  },
+  "expected": {
+    "kind": "point",
+    "value": "46.12,3.46"
+  }
+}

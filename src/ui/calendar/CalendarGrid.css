@@ -1,0 +1,1508 @@
+/* ── Time Grid ──────────────────────────────────────────────── */
+
+/* Two-pane layout: a left rail (hours + secondary timezones) sits outside
+   the horizontal scroller, and a main scroller contains the headers row,
+   all-day row, and day columns. Because buffer day columns can never slide
+   under the left rail, no clip-path is needed — vertical sync is mirrored
+   by translateY on the rail's scrollable child (see TimeGrid.tsx). */
+
+.nc-timegrid-wrapper {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* ── Left rail (fixed; does not scroll horizontally) ─────── */
+
+.nc-left-rail {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.nc-left-rail-fixed {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    /* No background: the hours below live in .nc-left-rail-window, which clips
+       them with overflow: hidden, so nothing scrolls behind this corner. */
+    z-index: 2;
+    /* NO border here, and that is the point. A border on this block sits BELOW
+       its children and adds a pixel to its height, so the rail's half of the
+       band ended one pixel taller — and one pixel lower — than the grid's. The
+       two lines that close the band were then a pixel apart across the seam,
+       which is what the eye reads as a wonky row. Each line now lives inside
+       the height it belongs to, so both sides measure the same. */
+}
+
+.nc-left-rail-allday {
+    display: flex;
+    /* No height, and no transition on it: TimeGrid writes this gutter's height
+       and the band's on the same frame, off the same clock as the scroll
+       correction underneath them (see the grow effect there). The line under
+       the chevron and the line under the bands therefore stay one line all the
+       way through, instead of the rail arriving a frame late. */
+    /* Pin the chevron to the TOP-right of the gutter so it never drifts down
+       when the section grows (expanded all-day can be many rows tall). The
+       1px top offset keeps the 22px button inside the first 24px lane. */
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding-top: 1px;
+    padding-right: 4px;
+    /* The band's own line, and the same one the band draws on its side of the
+       seam — same colour included (see .nc-allday-row): both fall back to the
+       same literal grey where the theme variable is empty (the Obsidian
+       plugin context), and both follow the active theme's border colour where
+       it isn't (the desktop app, which remaps --nc-border on
+       .nc-desktop--calendar) — a literal grey there ignored the theme and
+       stood out against every other border on screen. It was a border-TOP
+       before, which drew the header's line a second time, one pixel below the
+       one the headers had already drawn. */
+    border-bottom: 1px solid var(--nc-border, rgba(128, 128, 128, 0.5));
+    border-right: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.nc-allday-label {
+    flex: 1;
+    padding-right: 4px;
+    text-align: right;
+    font-size: 11px;
+    color: var(--nc-text-faint, var(--text-faint));
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* Collapse/expand chevron in the All-day label (left rail). */
+.nc-allday-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-left: 2px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--nc-text-faint, var(--text-faint));
+    cursor: pointer;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.nc-allday-collapse-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--nc-text-primary, var(--text-normal));
+}
+
+/* The two carets turn over instead of being swapped for their own mirror image
+   (see AllDayCollapseChevrons in Icons.tsx). Both are DRAWN pointing up; the
+   one that has to point the other way is turned by half a revolution about its
+   own centre, and CSS carries it there over the time the band itself takes.
+   They also step 1px apart as they open and 1px together as they fold — the
+   same gesture the band makes, in miniature.
+
+   transform-box is spelled out rather than left to the initial value: the
+   origins below are viewBox units, and a UA that still defaults an SVG child to
+   border-box would resolve them against the 14px rendered box instead and turn
+   each caret about a point somewhere off its own line. */
+.nc-allday-chevron {
+    transform-box: view-box;
+    transition: transform var(--nc-allday-grow, 220ms)
+        cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+/* The midpoint of each caret's own bounding box, so it turns in place instead
+   of swinging across the icon. */
+.nc-allday-chevron--top {
+    transform-origin: 12px 7.25px;
+}
+
+.nc-allday-chevron--bottom {
+    transform-origin: 12px 16.75px;
+}
+
+/* Both states name the same two functions in the same order. A list that
+   matches interpolates function by function, so the caret turns through 90°;
+   mismatched lists fall back to interpolating the matrices, where half a
+   revolution is a decomposition edge case and can come out as a flip. */
+.nc-allday-chevrons[data-collapsed="true"] .nc-allday-chevron--top {
+    transform: translate(0, -1px) rotate(0deg);
+}
+
+.nc-allday-chevrons[data-collapsed="true"] .nc-allday-chevron--bottom {
+    transform: translate(0, 1px) rotate(180deg);
+}
+
+.nc-allday-chevrons[data-collapsed="false"] .nc-allday-chevron--top {
+    transform: translate(0, 1px) rotate(180deg);
+}
+
+.nc-allday-chevrons[data-collapsed="false"] .nc-allday-chevron--bottom {
+    transform: translate(0, -1px) rotate(0deg);
+}
+
+/* ── Timezone corner control (left-rail corner) ───────────── */
+
+.nc-left-rail-corner {
+    display: flex;
+    align-items: stretch;
+    /* The header's line, on the rail's side of the seam. Inside the corner's
+       own height (border-box), so it lands on exactly the pixels the day
+       headers' own bottom border lands on. Same literal colour as theirs: a
+       theme variable that resolves to nothing would drop the line on one side
+       of the seam and keep it on the other. */
+    border-bottom: 1px solid var(--nc-grid-line);
+}
+
+/* One cell per timezone column, aligned (64px) with the hours columns below.
+   The primary cell holds the TimezonePicker (local); each secondary cell holds
+   its offset label in the fixed band, above its own hours column — so the label
+   never overlaps the absolutely-positioned hour labels in the scroll area. */
+.nc-tz-corner-cell {
+    width: 64px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* Secondary-zone header opens the context menu on click. It's a <div> (not a
+   <button>) so Obsidian's default button chrome — background, inset shadow,
+   padding/height — can't leak in. The visible pill is the label itself. */
+.nc-tz-corner-btn {
+    cursor: pointer;
+}
+
+.nc-tz-corner-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--nc-text-faint, var(--text-faint));
+    white-space: nowrap;
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+
+.nc-tz-corner-btn:hover .nc-tz-corner-label {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--nc-text-primary, var(--text-normal));
+}
+
+.nc-tz-corner {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    padding: 0 2px;
+    position: relative;
+}
+
+.nc-tz-primary {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--nc-text-faint, var(--text-faint));
+    white-space: nowrap;
+    /* Clickable like the secondary labels: hover-only pill. */
+    padding: 1px 5px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.nc-tz-primary:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--nc-text-primary, var(--text-normal));
+}
+
+.nc-tz-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* Clean rounded-square button, Notion-style proportions (padded icon).
+       Colors left untouched on purpose. */
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--nc-text-faint, var(--text-faint));
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.nc-tz-add:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--nc-text-primary, var(--text-normal));
+}
+
+/* Recently-used timezone rows in the picker: clock icon pinned right. */
+.suggestion-item.nc-suggest-recent {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.nc-suggest-recent-icon {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-faint);
+    flex-shrink: 0;
+}
+
+.nc-suggest-recent-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+.nc-tz-picker-popup {
+    /* Portaled to <body> and positioned in viewport coords (top/left set inline
+       from the button rect) so the rail's overflow:hidden can't clip it.
+       Opaque surface via Obsidian vars directly — these resolve on body, unlike
+       the empty --nc-* (kept empty for transparency elsewhere). */
+    position: fixed;
+    z-index: 1000;
+    width: 220px;
+    padding: 4px;
+    background: var(--background-primary);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.nc-tz-picker-input {
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+    padding: 6px 8px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 5px;
+    color: var(--text-normal);
+    background: var(--background-primary);
+    outline: none;
+}
+
+.nc-tz-picker-input:focus {
+    border-color: var(--interactive-accent);
+}
+
+.nc-tz-picker-list {
+    max-height: 280px;
+    margin-top: 4px;
+    overflow-y: auto;
+}
+
+.nc-tz-picker-option {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 4px;
+    color: var(--text-normal);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nc-tz-picker-option:hover,
+.nc-tz-picker-option:focus-visible {
+    background: var(--background-modifier-hover);
+}
+
+.nc-tz-picker-option > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nc-tz-picker-recent {
+    flex: 0 0 auto;
+    color: var(--text-faint);
+    font-size: 10px;
+}
+
+.nc-left-rail-window {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    /* The line that closes the grid on the left is NOT here. This is the rail's
+       window — a fixed frame as tall as the view — so a rule on its edge ran
+       from the band down through the scroll reserve below midnight, past both
+       ends of the table it was supposed to close. It belongs on the scrolling
+       part, below. */
+}
+
+.nc-left-rail-scrollable {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    will-change: transform;
+    /* The grid's left edge. This element is exactly the 24 hours tall and is
+       the piece that moves with the scroll, so the line begins at 00:00, ends
+       at 24:00, and travels with the hours it belongs to. Same colour as the
+       lines between the days: it is one side of that table, not a separator
+       between the rail and it. */
+    border-right: 1px solid var(--nc-grid-line);
+}
+
+/* The hours follow the grid on the compositor, off the main thread.
+ *
+ * The rail lives outside the scroller (it must not scroll horizontally, and its
+ * background stays transparent so the wallpaper shows through), so something has
+ * to carry the vertical scroll across to it. Mirroring scrollTop into a
+ * transform from a `scroll` listener is a main-thread round trip the touch
+ * scroll never waits for: measured on a 13T Pro, the hours trailed the lines by
+ * up to 30px on a fling — a sixth of an hour slot — and sprang back on release.
+ * A scroll-driven animation is the same translation expressed as something the
+ * compositor can run itself, so the rail moves on the very frame the grid does.
+ *
+ * --nc-rail-travel is the scroll range (scrollHeight - clientHeight), published
+ * by TimeGrid whenever the layout changes — not per frame. Mapping the timeline's
+ * 0→1 progress onto it reproduces translateY(-scrollTop) exactly. */
+.nc-timegrid-wrapper {
+    timeline-scope: --nc-grid-scroll, --nc-grid-scroll-x;
+}
+
+@keyframes nc-rail-follow {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(calc(-1 * var(--nc-rail-travel, 0px)));
+    }
+}
+
+/* The all-day band rides the horizontal scroll the same way. The band counter-
+   translates by +scrollLeft to stay pinned at the viewport's left edge, and its
+   inner track by -scrollLeft so the day cells line back up under their columns.
+   Both were mirrored from the same lagging listener; a day swipe left the
+   band's events visibly adrift from the columns they belong to. */
+@keyframes nc-allday-pin {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(var(--nc-allday-travel, 0px));
+    }
+}
+
+@keyframes nc-allday-track-follow {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(calc(-1 * var(--nc-allday-travel, 0px)));
+    }
+}
+
+/* The grid's top clip follows too. It is what keeps the rows from painting
+   through the transparent sticky band above them, and it has to cancel the
+   scroll exactly: a late value lets a slice of the grid show above the band for
+   as long as the finger keeps moving. Animating the length itself leaves the
+   clip-path rule below untouched — only where the number comes from changes.
+   Unlike the transforms this one cannot run on the compositor, so it is driven
+   by the render cycle's own scroll position rather than by a listener. */
+@property --nc-scroll-y {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
+@keyframes nc-grid-clip {
+    from {
+        --nc-scroll-y: 0px;
+    }
+    to {
+        --nc-scroll-y: var(--nc-rail-travel, 0px);
+    }
+}
+
+/* Guarded so the JS fallback keeps everything in sync where the timeline is
+   unavailable — an older Electron under Obsidian, say. Where both exist the
+   animation wins the cascade over the inline transform, which is the intent. */
+@supports (animation-timeline: --nc-grid-scroll) {
+    .nc-left-rail-scrollable {
+        animation: nc-rail-follow linear both;
+        animation-timeline: --nc-grid-scroll;
+    }
+
+    .nc-main-content {
+        animation: nc-grid-clip linear both;
+        animation-timeline: --nc-grid-scroll;
+    }
+
+    .nc-allday-row {
+        animation: nc-allday-pin linear both;
+        animation-timeline: --nc-grid-scroll-x;
+    }
+
+    .nc-allday-track {
+        animation: nc-allday-track-follow linear both;
+        animation-timeline: --nc-grid-scroll-x;
+    }
+}
+
+/* A programmatic scroll written in rAF is newer than the scroll timeline's
+   sample. Use TimeGrid's synchronous vertical values until the next sample;
+   horizontal timelines remain native throughout the all-day animation. */
+.nc-timegrid-wrapper[data-nc-manual-scroll] .nc-left-rail-scrollable,
+.nc-timegrid-wrapper[data-nc-manual-scroll] .nc-main-content {
+    animation: none;
+}
+
+/* ── Main scroller (the only horizontal/vertical scroller) ── */
+
+.nc-main-scroller {
+    flex: 1;
+    overflow: auto;
+    /* TimeGrid compensates all-day height changes itself. Browser anchoring
+       would apply that same displacement a second time and move the hours. */
+    overflow-anchor: none;
+    position: relative;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    /* The scrolls the pinned panels ride on — see nc-rail-follow above. */
+    scroll-timeline: --nc-grid-scroll block, --nc-grid-scroll-x inline;
+    /* Hide both scrollbars (Notion-style). Scrolling stays fully functional via
+       wheel / trackpad and the infinite-scroll + clip logic — only the visible
+       bars are removed. scrollbar-width covers Firefox; the ::-webkit rule
+       covers the Chromium Obsidian runs on. */
+    scrollbar-width: none;
+}
+
+.nc-main-scroller::-webkit-scrollbar {
+    display: none;
+}
+
+.nc-main-content {
+    display: flex;
+    flex-direction: column;
+    /* PAS de `min-width: fit-content` ici. Les trois rangees (en-tetes, bande
+       all-day, jours) portent deja leur largeur explicitement, en
+       `calc(N00%)` de CE conteneur. Un `fit-content` fait donc de la largeur
+       intrinseque minimale du contenu la BASE de ce pourcentage : des que les
+       colonnes ne tiennent plus a leur min-width, l'erreur est multipliee par N.
+       Mesure sur un viewport de 412 px : 7 colonnes x 140 px de min-width
+       imposaient une base de 980 px au lieu des 326 px visibles, et une seule
+       journee occupait trois ecrans de large. */
+    min-width: 0;
+}
+
+/* THE FIRST COLUMN KEEPS ITS BORDER, and that is load-bearing.
+
+   It used to lose it, to avoid doubling the rail's line at the seam — which it
+   never actually did: the first column is a BUFFER day, three days off to the
+   left, and the grid opens scrolled past it. What the rule did instead was make
+   that one column a pixel narrower than the other seven, because a border is
+   part of a border-box. Every measurement of "how wide is a day" reads the
+   first column it finds, so every re-basing of the day range moved the grid by
+   a pixel less than it took away, and the day came to rest a pixel short of the
+   rail with its own border showing beside it. Measured on the phone: a pitch of
+   171.3px, a first column of 170.3px, and a day landing at −0.17 instead of −2.
+
+   The columns are now identical, so the width of one IS the distance between
+   two, and the arithmetic that re-bases the range is exact.
+
+   The seam itself is closed by scrolling one column's border past the rail's
+   (COLUMN_SEAM_PX in gridColumns.ts), which works wherever the grid is, and not
+   only on the one column that happened to be first. */
+
+/* ── Headers row ──────────────────────────────────────────── */
+
+.nc-headers-row {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    /* Deliberately no background: the grid is clipped at its own top edge (see
+       .nc-days-row), so nothing ever scrolls behind this band. An opaque fill
+       here would read as a darker strip over a translucent grid. */
+    /* No border either: the day headers each draw their own bottom line, and a
+       second one on the row underneath them made the rule two pixels thick on
+       the grid's side of the seam and one on the rail's. The cells' line is the
+       one kept, because its colour is a literal — the variable this one used
+       resolves to nothing in some themes, and a line that exists only
+       sometimes cannot be the one the other side is aligned to. */
+    display: flex;
+}
+
+.nc-timegrid-header {
+    position: relative;
+    flex: 1;
+    min-width: var(--nc-day-min-width);
+    text-align: center;
+    padding: 8px 4px;
+    font-size: 12px;
+    color: var(--nc-text-legible, #dfe4f5);
+    text-shadow: var(--nc-legible-shadow, 0 1px 2px rgba(0, 0, 0, 0.62));
+    border-bottom: 1px solid var(--nc-grid-line);
+}
+
+.nc-timegrid-header-add {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--nc-text-faint, var(--text-faint));
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--nc-transition-fast),
+        background var(--nc-transition-fast);
+}
+
+.nc-timegrid-header:hover .nc-timegrid-header-add {
+    opacity: 1;
+}
+
+.nc-timegrid-header-add:hover {
+    background: var(--nc-bg-hover, var(--background-modifier-hover));
+    color: var(--nc-text-primary, var(--text-normal));
+}
+
+.nc-timegrid-header.nc-today {
+    color: var(--nc-text-primary, var(--text-normal));
+    font-weight: 600;
+}
+
+.nc-timegrid-header-day {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.nc-timegrid-header.nc-today .nc-timegrid-header-day {
+    color: var(--nc-text-primary, var(--text-normal));
+}
+
+.nc-timegrid-header-date {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--nc-text-legible, #dfe4f5);
+    text-shadow: var(--nc-legible-shadow, 0 1px 2px rgba(0, 0, 0, 0.62));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 4px;
+}
+
+.nc-timegrid-header-date.nc-today-date {
+    background: var(--nc-today);
+    color: #ffffff;
+    font-weight: 600;
+    /* It has a fill of its own; the halo would only smudge it. */
+    text-shadow: none;
+}
+
+/* ── All-day area ──────────────────────────────────────────── */
+
+.nc-allday-row {
+    /* Sticky-top, sized to the scroller's visible width (inline). Pinned to the
+       viewport-left via a JS translateX(+scrollLeft) (sticky-left is unreliable
+       for a flex-column child), so its vertical scrollbar stays on-screen. Grows
+       up to ALLDAY_MAX_ROWS lanes (height inline), then scrolls vertically. */
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    /* No background, same reason as .nc-headers-row: the grid clips itself at
+       the band's bottom edge, so this row has nothing to mask. */
+    /* A fallback, not a literal colour: --nc-border maps to an Obsidian theme
+       var that is empty on :root (kept empty so the row stays transparent —
+       see CalendarVariables.css), which would make the whole border-bottom
+       shorthand invalid and render NO line there — hence the literal grey as
+       a fallback. The desktop app DOES remap --nc-border (on
+       .nc-desktop--calendar), so there this line follows the active theme's
+       border colour instead of standing out grey against it. This separator
+       sits on the sticky row, so it stays pinned at the all-day section's
+       bottom edge while the grid scrolls (the grid's own top line scrolls up
+       and is clipped away). */
+    border-bottom: 1px solid var(--nc-border, rgba(128, 128, 128, 0.5));
+    overflow-y: auto;
+    overflow-x: hidden;
+    will-change: transform;
+    /* Hidden scrollbar (Notion-style). The section stays scrollable when it has
+       more than ALLDAY_MAX_ROWS lanes; only the visible bar is removed. */
+    scrollbar-width: none;
+    /* The band takes on a row, or gives one back, in the open — anchored at its
+       top, so it grows downwards over the grid. That movement is NOT a CSS
+       transition: the height is written frame by frame by TimeGrid, in the same
+       rAF as the scroll correction that holds the hours still underneath and as
+       the scroll range the pinned panels ride on. A transition here would put
+       the band on a second clock — one that starts at the frame's style recalc,
+       while the correction starts at React's commit — and the grid's top clip,
+       which is that range times the render cycle's own scroll progress, would
+       miss the band's bottom edge by a few pixels on every frame of the grow.
+       The band glided and the seam under it shimmered. One clock now. */
+}
+
+.nc-allday-row::-webkit-scrollbar {
+    display: none;
+}
+
+.nc-allday-row--collapsed {
+    /* Repliée, un seul rang est vrai : le défilement interne n'est plus une
+       façon discrète d'atteindre ce qui est caché — c'est le badge
+       N-événements qui le fait désormais, en dépliant franchement la bande. */
+    overflow-y: hidden;
+}
+
+/* Full-content-width inner layer; follows horizontal scroll via translateX
+   (set in TimeGrid), and is taller than the row when there are more than
+   ALLDAY_MAX_ROWS lanes — that's what makes the row scroll vertically. */
+.nc-allday-track {
+    position: relative;
+    will-change: transform;
+}
+
+/* Per-day background columns: double-click target + draft preview. */
+.nc-allday-cells {
+    position: absolute;
+    inset: 0;
+    display: flex;
+}
+
+.nc-allday-cell {
+    flex: 1;
+    min-width: var(--nc-day-min-width);
+    border-left: 1px solid var(--nc-grid-line);
+    position: relative;
+}
+
+/* Lane bars overlay. Pointer-transparent so empty areas still hit the cells'
+   double-click; the bars themselves re-enable pointer events. */
+.nc-allday-lanes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.nc-allday-lanes > * {
+    pointer-events: auto;
+    /* A bar changes rows when the packing changes — an event above it deleted,
+       a longer one arriving. Only the row is animated: the left edge and the
+       width belong to the day columns, and those move with the scroll, where
+       a transition would drag them a frame behind the grid. */
+    transition: top var(--nc-allday-grow, 220ms)
+        cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+/* A bar that has just been added fades up in the room the band is making for
+   it. Mounted nodes only: React keeps the existing bars' elements, so nothing
+   already on screen replays this — except on expand, where the collapsed layout
+   has no lanes layer at all and every bar is therefore new. */
+.nc-allday-lanes > .nc-event-block {
+    animation: nc-allday-bar-in var(--nc-allday-grow, 220ms)
+        cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+/* NO `to` keyframe, and that is the whole rule. An unspecified 100% is built
+   from the element's OWN computed value, so each bar fades up to the opacity it
+   is supposed to wear — whatever a past or dragged bar happens to be set to, 1
+   for the rest. Written out as `opacity: 1` it was the animation's value that
+   won the cascade for the full 220ms: every dimmed all-day event lit up to full
+   strength while the band grew and dropped back at the end, which read as the
+   band briefly forgetting which of its events were over.
+   Nothing else is animated. A `translateY` here used to bring the bar in from
+   under the row above; on expand that is EVERY bar sliding 6px at once, and it
+   also outranked the inline transform the bars are dragged by. */
+@keyframes nc-allday-bar-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/* « N événements » : ce que la bande repliée garde hors de vue, dans la colonne
+   du jour concerné. Recouvre entièrement la barre de la rangée visible — une
+   colonne trop étroite pour montrer à la fois un nom d'évènement et ce compte,
+   et Notion tranche pareil (repère fourni par Ahmed) : un jour à plusieurs
+   évènements montre CE texte, pas le premier nom. La barre en dessous garde
+   sa géométrie exacte (lane, span) : rien ne bouge, seul ce qui se peint
+   par-dessus change. */
+.nc-allday-hidden-count {
+    position: absolute;
+    /* .nc-event-block pose z-index:1 — sans le sien, le badge (z-index auto)
+       resterait dessous quel que soit son ordre dans le DOM. */
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--nc-text-secondary);
+    white-space: nowrap;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.nc-allday-hidden-count:hover {
+    background: var(--nc-bg-hover, var(--background-modifier-hover));
+    color: var(--nc-text-primary);
+}
+
+.nc-allday-draft {
+    left: 0;
+    right: 0;
+    border-radius: 4px;
+    /* The slot slides down to the row it will keep, the same way a saved bar
+       would, so naming the event changes nothing about where it sits. */
+    transition: top var(--nc-allday-grow, 220ms)
+        cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+/* ── Days row ──────────────────────────────────────────────── */
+
+.nc-days-row {
+    min-height: calc(24 * var(--nc-hour-height));
+    display: flex;
+    align-items: stretch;
+    position: relative;
+    /* Clip the bleed at the source instead of masking it with an opaque fill,
+       so the sticky header + all-day band can stay transparent (wallpaper
+       shows through). The band occupies the top headerHeight+allDayHeight of
+       the scroller; as the grid scrolls up by scrollTop, exactly that many
+       leading pixels of this row pass behind the band. Clipping the row's top
+       by scrollTop keeps its visible top pinned at the band's bottom edge —
+       independent of band height (the sticky siblings reserve the same height
+       in flow that they occupy in the viewport, so c = scrollTop). --nc-scroll-y
+       is mirrored from the scroller's scrollTop by a rAF-batched listener in
+       TimeGrid.tsx; the 0px fallback covers the pre-first-scroll paint. */
+    clip-path: inset(var(--nc-scroll-y, 0px) 0 0 0);
+    /* Trap every descendant z-index (events 1/3/10, now-line 5/6, previews)
+       in this stacking context so nothing can ever paint outside the row and
+       over the sticky band, whatever z-index a future feature assigns. */
+    isolation: isolate;
+}
+
+.nc-timegrid-hours {
+    width: 64px;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.nc-timegrid-hour {
+    position: relative;
+    height: var(--nc-hour-height);
+}
+
+.nc-timegrid-hour-label {
+    position: absolute;
+    right: 10px;
+    top: -6px;
+    font-size: 11px;
+    /* The most-read text on the grid, and the least helped by a theme's
+       faint ink. See --nc-text-legible in CalendarVariables.css. */
+    color: var(--nc-text-legible, #dfe4f5);
+    text-shadow: var(--nc-legible-shadow, 0 1px 2px rgba(0, 0, 0, 0.62));
+}
+
+.nc-tz-column {
+    width: 64px;
+    flex-shrink: 0;
+    position: relative;
+}
+
+/* Day columns */
+.nc-timegrid-day {
+    flex: 1;
+    min-width: var(--nc-day-min-width);
+    position: relative;
+    padding-left: 2px;
+    border-left: 1px solid var(--nc-grid-line);
+    overflow: hidden;
+    transform: translateZ(0);
+}
+
+.nc-timegrid-day.nc-today {
+}
+
+.nc-timegrid-day.nc-weekend:not(.nc-today) {
+    background: rgba(255, 255, 255, 0.015);
+}
+
+/* Time slots (hour and half-hour lines) */
+.nc-timegrid-slot {
+    position: relative;
+    height: var(--nc-hour-height);
+}
+
+.nc-timegrid-slot-line {
+    position: absolute;
+    left: -2px;
+    right: 0;
+    top: 0;
+    border-top: 1px solid var(--nc-grid-line);
+    pointer-events: none;
+}
+
+.nc-timegrid-slot-line.nc-half {
+    position: absolute;
+    left: -2px;
+    right: 0;
+    top: 50%;
+    border-top: 1px dashed rgba(128, 128, 128, 0.08);
+    pointer-events: none;
+}
+
+/* ── Event Block ────────────────────────────────────────────── */
+
+.nc-event-block {
+    position: absolute;
+    /* Width of the colour strip down the left edge. Named so the platforms can
+       differ — a phone reads a wider one — without either of them restating
+       what the strip is. */
+    --nc-event-accent-width: 3px;
+    border-radius: var(--nc-event-radius);
+    padding: var(--nc-spacing-xs) 6px;
+    padding-left: calc(var(--nc-event-accent-width) + 6px);
+    font-size: var(--nc-event-font-size);
+    cursor: pointer;
+    overflow: hidden;
+    transition: box-shadow var(--nc-transition-fast),
+        opacity var(--nc-transition-fast), filter var(--nc-transition-fast);
+    z-index: 1;
+    user-select: none;
+    /* Own compositor layer — prevents Chrome from culling this block
+       during fast horizontal scroll, which caused events to vanish. */
+    transform: translateZ(0);
+}
+
+/* The calendar's colour, down the left edge.
+   A border cannot do this: a border follows the corner it turns, so a 3px one
+   on an 8px radius is drawn as a hairline arc up each end of the block — a
+   parenthesis around the event rather than a band beside it. A strip of its own
+   rounds only where the block rounds and keeps a straight inner edge, which is
+   the shape Notion Calendar draws and the one a colour is actually read from.
+   The radius is inherited rather than clipped by the block's `overflow`, so it
+   survives the states that have to let content out (an event selected for
+   resize shows its handles past its own edge). */
+.nc-event-block::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--nc-event-accent-width);
+    border-top-left-radius: inherit;
+    border-bottom-left-radius: inherit;
+    background: var(--nc-event-accent, transparent);
+    pointer-events: none;
+}
+
+.nc-event-block.nc-resizing {
+    opacity: 0.9;
+    z-index: 10;
+}
+
+.nc-event-block.nc-hovered:not(.nc-selected) {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    filter: brightness(1.1);
+    z-index: 3;
+}
+
+/* Faded origin marker while dragging — sits behind the solid drop-preview
+   (z-index 20), which shows where the event will land (Notion-style). */
+.nc-event-block.nc-dragging {
+    opacity: 0.4;
+    box-shadow: none;
+    z-index: 1;
+}
+
+/* Drag overlay for month view */
+.nc-month-event.nc-dragging {
+    opacity: 0.5;
+}
+
+.nc-drag-overlay {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* ── Ce qui est derriere soi, sans devenir illisible ──────────
+   Attenuer un bloc voulait dire `opacity` sur le bloc, ce qui ne l'attenue pas :
+   ca le rend transparent. Sur telephone le calendrier est une photo, donc le
+   fond d'ecran remontait a travers l'evenement et emportait son texte avec lui
+   — titre a peine lisible, heures invisibles, sur un ciel clair.
+
+   Le bloc reste opaque et c'est son encre qu'on baisse. L'alpha du texte tombe
+   alors sur la couleur du bloc, qui est connue, et non sur ce que le fond
+   d'ecran montre a cet endroit. Le titre et l'heure lisent tous deux ces
+   variables (voir .nc-event-title / .nc-event-time), et un bloc selectionne les
+   repose en style inline avec l'encre calculee pour sa couleur. */
+.nc-event-block.nc-task-completed {
+    --nc-event-ink: var(--nc-text-secondary, var(--text-muted));
+    --nc-event-ink-muted: var(--nc-text-faint, var(--text-faint));
+}
+
+/* Deux choses distinguent un cours deja donne d'un cours a venir : sa bande de
+   couleur, et son nom. Rien d'autre — c'est la mesure que Notion Calendar
+   prend, et le fond garde exactement la surface d'un evenement a venir.
+
+   Ce qu'il y avait avant, `filter: saturate(0.55)`, ne pouvait pas s'y tenir :
+   pose sur le bloc, il delavait la surface, la bande et le texte d'un seul
+   coup, et le cours se lisait comme eteint plutot que comme derriere soi.
+
+   L'heure garde donc l'encre de n'importe quel autre evenement : c'est la
+   chose qu'un coup d'oeil vient encore lire sur un bloc passe. */
+.nc-event-block.nc-past-event {
+    --nc-event-ink: var(--nc-text-secondary, var(--text-muted));
+}
+
+/* L'opacite est posee sur le pseudo-element, jamais sur le bloc : la bande est
+   peinte DANS le bloc, donc son alpha tombe sur la couleur du bloc et non sur
+   le fond d'ecran du telephone — la porte par laquelle le titre illisible sur
+   ciel clair etait entre la premiere fois reste fermee. */
+.nc-event-block.nc-past-event::before {
+    opacity: 0.4;
+}
+
+/* Orange flash animation for date navigation */
+@keyframes nc-flash {
+    0% {
+        background-color: rgba(255, 152, 0, 0.3);
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
+.nc-flash-cell {
+    animation: nc-flash 0.5s ease-out;
+}
+
+.nc-event-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    /* Fills the block so `.nc-event-text` below has a real height to divide
+       between title and time — without it, both stayed at their natural
+       content height and a wrapped two-line title on a short block pushed
+       the time span past `.nc-event-block`'s own `overflow: hidden`,
+       clipping it away entirely instead of just cropping the title. */
+    height: 100%;
+    min-height: 0;
+}
+
+/* Le chevron qui marque la premiere occurrence d'une serie : assez visible
+   pour etre remarque, assez discret pour ne pas concurrencer le titre. */
+.nc-event-series-start {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    width: 11px;
+    height: 11px;
+    color: inherit;
+    opacity: 0.65;
+    line-height: 0;
+}
+
+.nc-task-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    /* !important: beat Obsidian's default `button:not(.clickable-icon)` styling
+       (a surface background + box-shadow) so only the event color shows behind
+       the dashed circle. */
+    background: transparent !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 1px;
+    width: 14px;
+    height: 14px;
+    /* !important: `.theme-dark button` (0,1,1) forces color:var(--text-normal),
+       beating this. Inherit so the check (currentColor) follows the event's
+       text colour — incl. the dark readable colour when the block is selected. */
+    color: inherit !important;
+    min-width: 0;
+    min-height: 0;
+    line-height: 0;
+    /* Porte la cible étendue ci-dessous. */
+    position: relative;
+}
+
+/* Ce qu'on vise, et qui n'est pas ce qu'on voit.
+   Le glyphe mesure 14 px, quand un pointeur en demande 24 (WCAG 2.5.8) : les
+   9 px de remplissage que le bloc laisse à sa gauche (3 px de bande de
+   couleur, 6 px de marge) n'appartenaient à personne, et un clic à côté de la
+   coche ouvrait l'évènement au lieu de le cocher. La cible les reprend, sans
+   qu'un pixel dessiné ne bouge.
+   Vers la droite, 2 px seulement : le `gap: 4px` de `.nc-event-content` est
+   tout ce qui sépare la coche du titre, qui garde son propre clic. En hauteur,
+   l'`overflow: hidden` du bloc écrête ce qui dépasserait — un évènement d'un
+   quart d'heure ne vole rien à son voisin. */
+.nc-task-checkbox::before {
+    content: "";
+    position: absolute;
+    inset: -6px -2px -6px -9px;
+}
+
+.nc-task-checkbox:hover,
+.nc-task-checkbox:focus,
+.nc-task-checkbox:active {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* The only feedback this control can give without a Status row next to it
+   any more: bigger and brighter on hover reads as "clickable here", and
+   shrinking on press confirms the click landed. */
+.nc-task-checkbox svg {
+    opacity: 0.85;
+    transition: transform 0.1s ease, opacity 0.1s ease;
+    transform-origin: center;
+}
+
+.nc-task-checkbox:hover svg {
+    transform: scale(1.2);
+    opacity: 1;
+}
+
+.nc-task-checkbox:active svg {
+    transform: scale(0.85);
+}
+
+.nc-task-checkbox svg,
+.nc-month-task-btn svg,
+.nc-list-task-btn svg,
+.nc-tasks-checkbox svg {
+    background: none;
+}
+
+/* Ces boutons-coches sont poses DANS une ligne de texte compacte, et doivent
+   donc mesurer exactement leur icone (TaskCheckbox, 14 px par defaut).
+   Sans hauteur explicite, `button { height: var(--input-height) }` d'app.css
+   s'applique : 44 px sur mobile, 30 px sur desktop. Le bouton etire alors la
+   ligne entiere — une ligne de tache de la vue Liste passait de 36 a 56 px, et
+   un evenement du mois de 18 a 48 px. `.nc-task-checkbox` et
+   `.nc-calendar-checkbox` y echappaient deja parce qu'ils declaraient leurs
+   dimensions ; ceux-ci les declarent desormais aussi. */
+.nc-list-task-btn,
+.nc-list-checkbox,
+.nc-month-checkbox,
+.nc-tasks-checkbox {
+    width: 14px;
+    height: 14px;
+}
+
+.nc-event-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    /* `.nc-event-content` keeps `align-items: flex-start` so the task
+       checkbox and series chevron beside this stay pinned to the top rather
+       than stretching — but that same rule meant THIS flex item was never
+       given the block's actual height either, so its `height: 100%` up the
+       chain never reached the title/time split it was meant to feed: this
+       column sized to its own content (title however many lines it wrapped
+       to, plus time) regardless of how short the block actually was, and a
+       long enough title clipped the time anyway. `align-self: stretch`
+       opts this one item back into the full height without touching the
+       icons beside it. */
+    align-self: stretch;
+}
+
+/* Short events (≤30 min): title + start time on a single row (Notion-style). */
+.nc-event-text-inline {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.nc-event-text-inline .nc-event-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
+    min-width: 0;
+    /* Sur une seule ligne, le titre prend toute la largeur libre et repousse
+       l'heure contre le bord droit du bloc — la disposition d'origine, que
+       `.nc-event-title` ne porte plus depuis qu'un titre qui grandit plaquait
+       l'heure en bas des blocs hauts. Ici la colonne est une rangee : grandir
+       pousse a droite, pas vers le bas. */
+    flex-grow: 1;
+}
+
+.nc-event-text-inline .nc-event-time {
+    flex-shrink: 0;
+}
+
+/* L'encre vient du bloc quand il est rempli de sa couleur (voir EventBlock) :
+   sans ce repli, la couleur du theme gagnait et le nom devenait illisible sur
+   un fond clair. */
+.nc-event-title {
+    font-size: var(--nc-event-font-size);
+    font-weight: 600;
+    line-height: 1.3;
+    overflow: hidden;
+    white-space: pre-wrap;
+    color: var(--nc-event-ink, var(--nc-text-primary, var(--text-normal)));
+    /* Shrinks first, and only the title: `.nc-event-time` below keeps
+       `flex-shrink: 0` so a title too long for the block's height loses its
+       own lower lines to `overflow: hidden` rather than displacing the time
+       past the block's edge.
+
+       Il ne GRANDIT pas, en revanche. Depuis que `.nc-event-text` recoit la
+       hauteur du bloc (`align-self: stretch` plus haut), un `flex-grow: 1` ici
+       etirait le titre sur toute cette hauteur et plaquait l'heure tout en bas
+       : un evenement de six heures montrait son nom en haut, son horaire a
+       l'autre bout, et un grand vide entre les deux. Le titre et l'heure se
+       suivent, et c'est le bloc qui est plus grand qu'eux. */
+    flex: 0 1 auto;
+    min-height: 0;
+}
+
+.nc-event-time {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--nc-event-ink-muted, var(--nc-text-secondary));
+    line-height: 1.3;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* La salle, entre le nom et l'heure, dans l'encre de l'heure : c'est une
+   indication, pas un second titre. Une seule ligne, coupee par des points de
+   suspension quand la colonne est etroite.
+
+   Elle n'apparait que si le bloc a la hauteur de trois lignes. Le seuil est lu
+   sur le bloc lui-meme (container query sur sa hauteur, que la grille lui
+   donne en pixels), et non sur la duree de l'evenement : au zoom de base une
+   heure fait 60 px et suffit, mais dezoome, la meme heure n'a plus la place,
+   et une ligne a moitie coupee par `overflow: hidden` se lit plus mal que pas
+   de ligne du tout. 52 px = 17 (titre) + 14 (salle) + 14 (heure) + 8 de
+   remplissage, avec un peu de marge. */
+.nc-event-block {
+    container-type: size;
+}
+
+.nc-event-location {
+    display: none;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--nc-event-ink-muted, var(--nc-text-secondary));
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+}
+
+@container (min-height: 52px) {
+    .nc-event-location {
+        display: block;
+    }
+}
+
+/* Event resize handle */
+.nc-event-resize-handle {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    cursor: ns-resize;
+    border-radius: 0 0 var(--nc-event-radius) var(--nc-event-radius);
+}
+
+/* No hover styling on the handles: the block's own hover (brightness + shadow)
+   is the whole feedback. A dark veil on the edges only made the top and bottom
+   6px look different from the rest of the block under the ns-resize cursor. */
+
+/* Top resize handle — mirror of the bottom one, moves the event's START time. */
+.nc-event-resize-handle-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    cursor: ns-resize;
+    border-radius: var(--nc-event-radius) var(--nc-event-radius) 0 0;
+}
+
+/* Event drag handle */
+.nc-event-drag-handle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 10px;
+    cursor: grab;
+    border-radius: var(--nc-event-radius) var(--nc-event-radius) 0 0;
+}
+
+.nc-event-drag-handle:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.nc-event-drag-handle:active {
+    cursor: grabbing;
+}
+
+/* ── Now Indicator ──────────────────────────────────────────── */
+
+/* No faint line across the other days. "Now" is a fact about today, and drawn
+   over tomorrow it says something false — it also ran on past the day columns
+   into the rail on the left, which is what made it read as unstoppable. The
+   solid line below is confined to the today column, where it belongs. */
+
+/* Ligne épaisse avec contour noir sur la colonne "today" uniquement. */
+/* Le filet, sur toute la largeur des jours : l'heure qu'il est vaut pour
+   chaque colonne, et c'est lui qui situe le segment vif d'aujourd'hui au lieu
+   de le laisser flotter au milieu de la grille.
+
+   30 % de la meme rouge — mesure sur la capture de reference : le filet y sort
+   a rgb(89, 43, 41) sur un fond rgb(25, 25, 25), pour une rouge de
+   rgb(241, 85, 80), ce qui donne le meme 0,30 sur les trois canaux. */
+.nc-now-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: color-mix(in srgb, var(--nc-today) 30%, transparent);
+    pointer-events: none;
+    z-index: 5;
+}
+
+.nc-now-today-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--nc-today);
+    border-radius: 999px;
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    z-index: 6;
+}
+
+/* ── Un evenement qu'un lien est en train de reprendre ────────
+ *
+ * Ce qui est deja ecrit reste a sa place et reste lisible : retirer les
+ * evenements le temps d'une synchronisation ferait lire une journee pleine
+ * comme une journee libre. Le battement dit seulement que la reponse du lien
+ * n'est pas encore arrivee, et il s'arrete de lui-meme quand elle arrive.
+ *
+ * L'opacite seule, sans rien deplacer ni redimensionner : un bloc qui bouge
+ * pendant qu'on essaie de le lire coute plus qu'il n'informe.
+ */
+@keyframes nc-event-syncing-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.45;
+    }
+}
+
+.nc-event-block.nc-event-syncing {
+    animation: nc-event-syncing-pulse 1.4s ease-in-out infinite;
+}
+
+/* Le mouvement est une information, pas une decoration : quand il est refuse,
+   l'etat se dit par une opacite fixe plutot que de disparaitre. */
+@media (prefers-reduced-motion: reduce) {
+    .nc-event-block.nc-event-syncing {
+        animation: none;
+        opacity: 0.7;
+    }
+}
+
+/* ── Les horaires de prière ──────────────────────────────────
+ *
+ * Le même geste que la ligne de l'heure qu'il est, à une autre heure : un trait
+ * en travers de la colonne du jour. Ce n'est pas un évènement — rien à ouvrir,
+ * rien à déplacer, rien sur le disque —, donc rien ne l'entoure et il ne prend
+ * la place de rien.
+ *
+ * La couleur vient du calendrier auquel les horaires appartiennent, posée en
+ * style inline par la colonne. Sans elle le trait ne se dessine pas : c'est
+ * voulu, un trait sans calendrier n'a pas de raison d'être là.
+ */
+/* Le filet de l'horaire, en travers de toutes les colonnes, sous son propre
+   segment : c'est la ligne de l'heure qu'il est, trait pour trait. Sans lui le
+   segment vif flottait au milieu de la grille — le meme defaut, et le meme
+   remede, que pour l'heure courante. Meme 30 % de la couleur du calendrier. */
+.nc-prayer-line-full {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: color-mix(in srgb, var(--nc-prayer-color) 30%, transparent);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.nc-prayer-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* Le trait de l'heure qu'il est, trait pour trait : deux pixels pleins,
+       les bouts arrondis et la meme ombre portee, dans la couleur du
+       calendrier. Estompees a un pixel, les heures du jour se perdaient sur un
+       fond d'ecran ; aucune des cinq n'est un brouillon des autres. */
+    height: 2px;
+    background: var(--nc-prayer-color);
+    border-radius: 999px;
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* La Jumu'a, la priere commune, qu'on peut faire ailleurs que la ou l'on
+   suit les horaires : son trait se distingue par sa texture, pas par sa
+   couleur. Un reflet clair glisse le long du trait, dans la couleur du
+   calendrier, et le fond reste le trait plein. */
+.nc-prayer-line[data-prayer="jumua"] {
+    background-image: linear-gradient(
+        90deg,
+        var(--nc-prayer-color) 0%,
+        var(--nc-prayer-color) 30%,
+        #ffffff 50%,
+        var(--nc-prayer-color) 70%,
+        var(--nc-prayer-color) 100%
+    );
+    background-size: 200% 100%;
+    /* Un halo dans sa couleur, en plus de l'ombre : a l'arret aussi, ce
+       trait-la ne se confond pas avec les autres. */
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.35), 0 0 6px var(--nc-prayer-color);
+    animation: nc-prayer-shimmer 2.6s linear infinite;
+}
+
+@keyframes nc-prayer-shimmer {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: -100% 0;
+    }
+}
+
+/* Sans mouvement, la Jumu'a se lit en pointilles : toujours a part, jamais
+   animee. */
+@media (prefers-reduced-motion: reduce) {
+    .nc-prayer-line[data-prayer="jumua"] {
+        animation: none;
+        background-image: repeating-linear-gradient(
+            90deg,
+            var(--nc-prayer-color) 0 6px,
+            transparent 6px 10px
+        );
+        background-size: auto;
+    }
+}
+
+/* Le meme tiret vertical qu'au bord de la colonne du jour, porte par la ligne
+   plutot que par un noeud de plus : il pose le trait contre le bord de la
+   colonne au lieu de le laisser flotter. */
+.nc-prayer-line::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 2px;
+    height: 6px;
+    background: var(--nc-prayer-color);
+    border-radius: 1px;
+    transform: translateY(-50%);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Un tiret vertical au bord gauche de la colonne du jour, pas une pastille :
+   le point rond de 8 px pesait plus lourd que la ligne qu'il annonce, et sur
+   un fond d'ecran il se lisait comme une tache. Mesure sur la capture de
+   reference : deux pixels de large (x=243..244), quatre de haut, a cheval sur
+   la ligne. */
+.nc-now-tick {
+    position: absolute;
+    left: 0;
+    width: 2px;
+    height: 6px;
+    background: var(--nc-today);
+    border-radius: 1px;
+    transform: translateY(-50%);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    z-index: 6;
+}
+
+/* Red pill badge sitting in the sticky hour gutter. */
+.nc-now-label {
+    position: absolute;
+    right: 4px;
+    /* Notion's now pill has a touch more space above the digits than below, so
+       the text sits slightly low. Drive the box with asymmetric vertical
+       padding (top > bottom) instead of a fixed height + line-height centering. */
+    padding: 4px 6px 2px;
+    /* Centré sur la ligne rouge, comme Notion Calendar */
+    transform: translateY(-50%);
+    background: var(--nc-today);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+/* L'heure de la priere, dans la gouttiere, exactement la pastille rouge : meme
+   boite, meme graisse, meme position. Seule la couleur change — c'est celle du
+   calendrier auquel l'horaire appartient, donc elle s'eteint avec lui. */
+.nc-prayer-label {
+    position: absolute;
+    right: 4px;
+    padding: 4px 6px 2px;
+    transform: translateY(-50%);
+    background: var(--nc-prayer-color);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 999;
+}
+
+/* ── Day / Week / 3-Day View Containers ─────────────────────── */
+
+.nc-day-view,
+.nc-week-view,
+.nc-threeday-view {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}

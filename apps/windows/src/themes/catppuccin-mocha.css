@@ -1,0 +1,50 @@
+.nc-theme-catppuccin-mocha,
+:root {
+    --background-primary: rgb(30, 30, 46);
+    --background-secondary: rgb(24, 24, 37);
+    --background-modifier-hover: rgb(49, 50, 68);
+    --background-modifier-border: rgba(108, 112, 134, 0.28);
+    --background-modifier-border-hover: rgba(137, 180, 250, 0.46);
+    --text-normal: rgb(205, 214, 244);
+    --text-muted: rgb(161, 168, 201);
+    --text-faint: rgb(105, 109, 134);
+    --text-on-accent: rgb(30, 30, 46);
+    --text-error: rgb(243, 139, 168);
+    --interactive-accent: #89b4fa;
+}
+
+.nc-theme-catppuccin-mocha {
+    color-scheme: dark;
+    --nc-bg-primary: rgb(30, 30, 46);
+    --nc-bg-secondary: rgb(24, 24, 37);
+    --nc-bg-crust: rgb(17, 17, 27);
+    --nc-surface: rgba(30, 30, 46, 0.75);
+    --nc-surface-hover: rgb(49, 50, 68);
+    --nc-text-primary: rgb(205, 214, 244);
+    --nc-text-secondary: rgb(161, 168, 201);
+    --nc-text-faint: rgb(105, 109, 134);
+    --nc-border: transparent;
+    --nc-accent: #89b4fa;
+    --nc-accent-strong: #a3c5fb;
+    --nc-accent-text: rgb(30, 30, 46);
+    --nc-danger: rgb(243, 139, 168);
+    --nc-success: rgb(166, 227, 161);
+    --nc-ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --nc-code-font: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+    --nc-theme-surface: #1e1e2e;
+    --nc-theme-ink: #cdd6f4;
+    --nc-theme-accent: #89b4fa;
+    --nc-card-radius: 22px;
+    --nc-font-size: 13px;
+    --nc-shadow: 0 8px 24px rgba(17, 17, 27, 0.32);
+    --nc-wallpaper-overlay: linear-gradient(
+        rgba(13, 15, 28, 0.46),
+        rgba(13, 15, 28, 0.46)
+    );
+    /* Le fond du thème est pris dans le catalogue, et non à part : ainsi il
+       porte le même crédit vérifié que les autres. Ciel violet constellé,
+       c'est-à-dire la palette de Mocha en photo. */
+    --nc-wallpaper: url("/themes/neo-wallpapers/starlit-snow-peak.jpg");
+}
+
+

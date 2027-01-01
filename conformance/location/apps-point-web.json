@@ -1,0 +1,16 @@
+{
+  "name": "un point : pas Moovit dans un navigateur",
+  "fn": "location.apps",
+  "input": {
+    "destination": {
+      "kind": "point",
+      "value": "46.12,3.46"
+    },
+    "native": false
+  },
+  "expected": [
+    "google",
+    "citymapper",
+    "waze"
+  ]
+}

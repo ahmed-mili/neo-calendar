@@ -1,0 +1,37 @@
+/*
+ * WebView2 peut promouvoir un bouton clique vers :focus-visible apres une
+ * simple touche modificatrice (Shift). Le shell ne publie
+ * data-nc-keyboard-focus qu'apres une vraie touche d'action/navigation : tant
+ * que l'utilisateur n'a presse qu'un modificateur, aucun bouton Windows ne doit
+ * recevoir l'anneau de focus natif simplement parce que la souris l'a laisse
+ * focalise.
+ *
+ * IMPORTANT : les panneaux, menus et dialogues partages sont souvent rendus
+ * par portal directement sous document.body, donc HORS de
+ * .nc-desktop-window-shell. Le correctif doit couvrir le document Windows
+ * entier, pas seulement la barre de titre. Cette feuille n'est importee que par
+ * apps/windows/src/main.tsx : Android et le plugin Obsidian ne sont pas touches.
+ */
+html:not([data-nc-keyboard-focus="true"]) body button:focus-visible {
+    outline: none !important;
+}
+
+/* Le declencheur du menu ajoute aussi une surface sur :focus-visible. Apres un
+   clic souris + Shift, elle doit rester absente; hover et menu ouvert gardent
+   bien leurs propres surfaces. */
+html:not([data-nc-keyboard-focus="true"])
+    .nc-desktop-window-shell
+    .nc-app-menu-trigger:focus-visible:not(:hover):not([data-open]) {
+    background: transparent;
+    color: var(--nc-text-secondary, var(--nc-text-primary, inherit));
+}
+
+/* Avec une vraie navigation clavier, le menu garde un indicateur coherent avec
+   les autres glyphes de la barre au lieu de retomber sur l'outline natif
+   WebView2. */
+html[data-nc-keyboard-focus="true"]
+    .nc-desktop-window-shell
+    .nc-app-menu-trigger:focus-visible {
+    outline: 1px solid var(--nc-toolbar-focus);
+    outline-offset: -1px;
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Waze",
+  "fn": "location.mapsUrl",
+  "input": {
+    "destination": {
+      "kind": "point",
+      "value": "46.12,3.46"
+    },
+    "app": "waze",
+    "travelMode": "auto",
+    "native": false
+  },
+  "expected": "https://waze.com/ul?ll=46.12%2C3.46&navigate=yes"
+}

@@ -1,0 +1,557 @@
+/** @jest-environment jsdom */
+import * as React from "react";
+import * as ReactDOM from "react-dom";
+import { act } from "react-dom/test-utils";
+import * as fs from "fs";
+import * as path from "path";
+import CalendarSidebar from "./CalendarSidebar";
+import { applyLanguage, t } from "../i18n";
+
+const css = fs.readFileSync(
+    path.join(__dirname, "CalendarSidebar.css"),
+    "utf8"
+);
+const component = fs.readFileSync(
+    path.join(__dirname, "CalendarSidebar.tsx"),
+    "utf8"
+);
+
+const normalize = (value: string) => value.trim().replace(/\s+/g, " ");
+
+const declarationsFor = (selector: string): Record<string, string> => {
+    const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    const rules = withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g);
+    const declarations: Record<string, string> = {};
+    let found = false;
+
+    for (const rule of rules) {
+        const selectors = rule[1].split(",").map(normalize);
+        if (!selectors.includes(selector)) continue;
+        found = true;
+
+        for (const declaration of rule[2]
+            .split(";")
+            .map((value) => value.trim())
+            .filter(Boolean)) {
+            const separator = declaration.indexOf(":");
+            declarations[declaration.slice(0, separator).trim()] = normalize(
+                declaration.slice(separator + 1)
+            );
+        }
+    }
+
+    if (!found) throw new Error(`Missing CSS selector: ${selector}`);
+    return declarations;
+};
+
+describe("hidden calendar identity", () => {
+    it("stays visible but paler in the list", () => {
+        for (const part of [
+            ".nc-calendar-visibility",
+            ".nc-calendar-name",
+            ".nc-calendar-default-label",
+        ]) {
+            expect(
+                declarationsFor(`.nc-calendar-hidden ${part}`).opacity
+            ).toBe("0.45");
+        }
+        expect(css).not.toContain(".nc-calendar-hidden:focus-within");
+    });
+
+    it("transitions opacity in both masking directions", () => {
+        expect(declarationsFor(".nc-calendar-visibility").transition).toBe(
+            "opacity var(--nc-transition-normal)"
+        );
+        expect(declarationsFor(".nc-calendar-name").transition).toBe(
+            "opacity var(--nc-transition-normal)"
+        );
+    });
+
+    it("preserves the original name and swatch colors while disabled", () => {
+        expect(css).not.toContain("--nc-hidden-calendar-color");
+        expect(component).not.toMatch(
+            /style=\{\s*hidden\s*\?\s*undefined\s*:\s*online/
+        );
+    });
+});
+
+describe("room for the update control", () => {
+    it("centers the icon while the ready pill is collapsed", () => {
+        const control = declarationsFor(".nc-update-control");
+        const icon = declarationsFor(".nc-update-control__icon");
+        expect(control.gap).toBe("0");
+        expect(icon.width).toBe("15px");
+        expect(icon.height).toBe("15px");
+        expect(icon["justify-content"]).toBe("center");
+
+        const open = declarationsFor(".nc-update-control--ready:hover");
+        expect(open.gap).toBe("6px");
+    });
+
+    /*
+     * The sidebar bar has 204px of content and the open control takes 114 of
+     * them: with the version number still there, "Mettre à jour" ran out of the
+     * panel and was cut mid-word. The number steps aside instead — it has
+     * nothing to say at the moment the errand is under the cursor.
+     */
+    it("folds the version number away while the control is open", () => {
+        for (const selector of [
+            ".nc-sidebar-top-right:has(.nc-update-control--ready:hover) .nc-sidebar-version",
+            ".nc-sidebar-top-right:has(.nc-update-control--ready:focus-visible) .nc-sidebar-version",
+        ]) {
+            const folded = declarationsFor(selector);
+            expect(folded["max-width"]).toBe("0");
+            expect(folded["margin-right"]).toBe("0");
+            expect(folded.opacity).toBe("0");
+        }
+    });
+
+    /*
+     * Folding only reads as one movement if it is animated, and a width can
+     * only be animated from a number — `auto` transitions to nothing.
+     */
+    it("gives the pill a width to animate from", () => {
+        const pill = declarationsFor(".nc-sidebar-version");
+        expect(pill["max-width"]).toBe("160px");
+        expect(pill.overflow).toBe("hidden");
+        expect(pill.transition).toContain("max-width");
+    });
+});
+
+describe("calendar removal wording", () => {
+    // Removing a local calendar sends its folder to the Recycle Bin; a link or
+    // a holiday calendar has no folder to lose.
+    it("says Delete, with a trash can, only where a folder is deleted", () => {
+        expect(component).toContain(
+            'const deletesFolder = source.type === "local";'
+        );
+        expect(component).toContain(
+            'deletesFolder ? t("Delete") : t("Remove from list")'
+        );
+        expect(component).toContain(
+            "deletesFolder ? <Trash2Icon /> : <ListXIcon />"
+        );
+    });
+});
+
+describe("tasks platform branches", () => {
+    const props: React.ComponentProps<typeof CalendarSidebar> = {
+        sidebarVisible: true,
+        currentDate: new Date(2026, 8, 3),
+        viewType: "week",
+        onViewTypeChange: () => {},
+        dayCount: 7,
+        onSetDayCount: () => {},
+        calendarSources: [],
+        firstDay: 1,
+        onDateSelect: () => {},
+        hiddenCalendars: new Set(),
+        onToggleCalendar: () => {},
+        defaultCalendarId: "",
+        soloCalendarId: null,
+        onSetDefaultCalendar: () => {},
+        onShowOnly: () => {},
+        tasks: [],
+        today: "2026-09-03",
+        onEventClick: () => {},
+        onAddTask: () => {},
+        onToggleTask: async () => true,
+        onAddCalendar: () => {},
+        onRenameCalendar: async () => {},
+        onEditCalendarLink: () => {},
+        onDeleteCalendar: () => {},
+        onColorChange: () => {},
+        onReorderCalendars: () => {},
+        onOpenCalendarFolder: () => {},
+        onOpenRootFolder: () => {},
+        onCalendarClick: () => {},
+        selectedCalendarId: null,
+        onToggleSidebar: () => {},
+        onOpenSearch: () => {},
+        onOpenSettings: () => {},
+    };
+
+    let host: HTMLDivElement;
+
+    beforeEach(() => {
+        applyLanguage("fr");
+        document.body.classList.remove("nc-platform-android");
+        host = document.createElement("div");
+        document.body.appendChild(host);
+    });
+
+    afterEach(() => {
+        act(() => {
+            ReactDOM.unmountComponentAtNode(host);
+        });
+        host.remove();
+        document.body.classList.remove("nc-platform-android");
+        applyLanguage("fr");
+    });
+
+    it("uses the same compact status rows and dialogs on desktop and Android", () => {
+        act(() => {
+            ReactDOM.render(React.createElement(CalendarSidebar, props), host);
+        });
+        expect(host.querySelector(".nc-desktop-tasks-summary")).toBeTruthy();
+        expect(host.textContent).not.toContain(t("Add task"));
+
+        document.body.classList.add("nc-platform-android");
+        act(() => {
+            ReactDOM.render(React.createElement(CalendarSidebar, props), host);
+        });
+        expect(host.querySelector(".nc-desktop-tasks-summary")).toBeTruthy();
+        expect(host.querySelector(".nc-tasks-panel")).toBeNull();
+        expect(host.textContent).not.toContain(t("Add task"));
+    });
+});
+
+/*
+ * La barre du haut de la colonne : bascule, recherche, version, pastille de
+ * mise à jour.
+ *
+ * Sous la barre unifiée de Windows, les quatre existent déjà en haut de la
+ * fenêtre. `showTopBar` ne fait que la retirer là — et vaut `true` partout
+ * ailleurs, Android et le plugin Obsidian compris, où rien ne change.
+ */
+describe("la barre du haut de la colonne", () => {
+    const baseProps = () => ({
+        sidebarVisible: true,
+        currentDate: new Date(2026, 8, 3),
+        viewType: "week" as const,
+        onViewTypeChange: () => {},
+        dayCount: 7,
+        onSetDayCount: () => {},
+        calendarSources: [],
+        firstDay: 1,
+        onDateSelect: () => {},
+        hiddenCalendars: new Set<string>(),
+        onToggleCalendar: () => {},
+        defaultCalendarId: "",
+        soloCalendarId: null,
+        onSetDefaultCalendar: () => {},
+        onShowOnly: () => {},
+        tasks: [],
+        today: "2026-09-03",
+        onEventClick: () => {},
+        onAddTask: () => {},
+        onToggleTask: async () => true,
+        onAddCalendar: () => {},
+        onRenameCalendar: async () => {},
+        onEditCalendarLink: () => {},
+        onDeleteCalendar: () => {},
+        onColorChange: () => {},
+        onReorderCalendars: () => {},
+        onOpenCalendarFolder: () => {},
+        onOpenRootFolder: () => {},
+        onCalendarClick: () => {},
+        selectedCalendarId: null,
+        onToggleSidebar: () => {},
+        onOpenSearch: () => {},
+        onOpenSettings: () => {},
+    });
+
+    const mount = (extra: Record<string, unknown>) => {
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        act(() => {
+            ReactDOM.render(
+                React.createElement(CalendarSidebar, {
+                    ...baseProps(),
+                    ...extra,
+                }),
+                host
+            );
+        });
+        return host;
+    };
+
+    const unmount = (host: HTMLElement) => {
+        act(() => {
+            ReactDOM.unmountComponentAtNode(host);
+        });
+        host.remove();
+    };
+
+    it("keeps hidden calendars in the list, paler, and restores them with the eye", () => {
+        const sources = [
+            {
+                id: "local",
+                name: "Personnel",
+                color: "red",
+                editable: true,
+                type: "local" as const,
+            },
+            {
+                id: "remote",
+                name: "Abonnement",
+                color: "blue",
+                editable: false,
+                type: "ical" as const,
+            },
+            {
+                id: "auto",
+                name: "Automatique",
+                color: "green",
+                editable: false,
+                type: "auto" as const,
+            },
+        ];
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const Harness = () => {
+            const [hidden, setHidden] = React.useState(
+                new Set(sources.map((s) => s.id))
+            );
+            return React.createElement(CalendarSidebar, {
+                ...baseProps(),
+                calendarSources: sources,
+                hiddenCalendars: hidden,
+                onToggleCalendar: (id: string) =>
+                    setHidden((current) => {
+                        const next = new Set(current);
+                        if (next.has(id)) next.delete(id);
+                        else next.add(id);
+                        return next;
+                    }),
+            });
+        };
+        try {
+            act(() => {
+                ReactDOM.render(React.createElement(Harness), host);
+            });
+            const items = () =>
+                Array.from(host.querySelectorAll<HTMLElement>(".nc-calendar-item"));
+            expect(items()).toHaveLength(3);
+            for (const item of items()) {
+                expect(item.classList.contains("nc-calendar-hidden")).toBe(true);
+            }
+            const personnel = items().find((item) =>
+                item.textContent?.includes("Personnel")
+            )!;
+            act(() => {
+                (
+                    personnel.querySelector(
+                        `button[aria-label="${t("Show")}"]`
+                    ) as HTMLButtonElement
+                ).click();
+            });
+            const after = items();
+            expect(after).toHaveLength(3);
+            const restored = after.find((item) =>
+                item.textContent?.includes("Personnel")
+            )!;
+            expect(restored.classList.contains("nc-calendar-hidden")).toBe(false);
+            expect(
+                after.filter((item) => item.classList.contains("nc-calendar-hidden"))
+            ).toHaveLength(2);
+        } finally {
+            unmount(host);
+        }
+    });
+    it("est là par défaut, avec sa recherche et sa version", () => {
+        const host = mount({});
+        try {
+            expect(host.querySelectorAll(".nc-sidebar-top-bar")).toHaveLength(
+                1
+            );
+            expect(host.querySelector(".nc-sidebar-search-btn")).not.toBeNull();
+            expect(host.querySelector(".nc-sidebar-version")).not.toBeNull();
+        } finally {
+            unmount(host);
+        }
+    });
+
+    it("disparaît entièrement quand la barre unifiée la porte", () => {
+        const host = mount({ showTopBar: false });
+        try {
+            expect(host.querySelector(".nc-sidebar-top-bar")).toBeNull();
+            expect(host.querySelector(".nc-sidebar-search-btn")).toBeNull();
+            expect(host.querySelector(".nc-sidebar-version")).toBeNull();
+            // Le reste de la colonne, lui, est intact.
+            expect(host.querySelector(".nc-sidebar")).not.toBeNull();
+            expect(host.querySelector(".nc-sidebar-scroll")).not.toBeNull();
+        } finally {
+            unmount(host);
+        }
+    });
+});
+
+/*
+ * Ce que l'application ajoute au menu d'un calendrier local lui arrive tout
+ * construit, par `extraMenuItems` : la colonne l'insère après « Ouvrir le
+ * dossier », tel quel. Une surface qui ne passe rien (le plugin Obsidian)
+ * n'a rien de plus.
+ */
+describe("le menu d'un calendrier", () => {
+    const source = (
+        id: string,
+        name: string,
+        type: "local" | "ical" = "local"
+    ) => ({
+        id,
+        name,
+        color: "#4477aa",
+        editable: true,
+        type,
+    });
+
+    const baseProps = () => ({
+        sidebarVisible: true,
+        currentDate: new Date(2026, 8, 3),
+        viewType: "week" as const,
+        onViewTypeChange: () => {},
+        dayCount: 7,
+        onSetDayCount: () => {},
+        calendarSources: [],
+        firstDay: 1,
+        onDateSelect: () => {},
+        hiddenCalendars: new Set<string>(),
+        onToggleCalendar: () => {},
+        defaultCalendarId: "",
+        soloCalendarId: null,
+        onSetDefaultCalendar: () => {},
+        onShowOnly: () => {},
+        tasks: [],
+        today: "2026-09-03",
+        onEventClick: () => {},
+        onAddTask: () => {},
+        onToggleTask: async () => true,
+        onAddCalendar: () => {},
+        onRenameCalendar: async () => {},
+        onEditCalendarLink: () => {},
+        onDeleteCalendar: () => {},
+        onColorChange: () => {},
+        onReorderCalendars: () => {},
+        onOpenCalendarFolder: () => {},
+        onOpenRootFolder: () => {},
+        onCalendarClick: () => {},
+        selectedCalendarId: null,
+        onToggleSidebar: () => {},
+        onOpenSearch: () => {},
+        onOpenSettings: () => {},
+    });
+
+    /** Ouvre le menu du calendrier nommé, et rend ses entrées. */
+    const openMenu = (host: HTMLElement, name: string) => {
+        const row = Array.from(
+            host.querySelectorAll<HTMLElement>(".nc-calendar-item")
+        ).find((item) => item.textContent?.includes(name));
+        if (!row) throw new Error(`Calendrier absent de la colonne : ${name}`);
+        const trigger = Array.from(
+            row.querySelectorAll<HTMLButtonElement>(".nc-calendar-action-btn")
+        ).find(
+            (button) =>
+                button.getAttribute("data-nc-tooltip") === t("More options")
+        );
+        act(() => trigger?.click());
+        return Array.from(
+            document.querySelectorAll<HTMLButtonElement>(
+                '.nc-cal-menu [role="menuitem"]'
+            )
+        );
+    };
+
+    const mount = (extra: Record<string, unknown>) => {
+        applyLanguage("fr");
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        act(() => {
+            ReactDOM.render(
+                React.createElement(CalendarSidebar, {
+                    ...baseProps(),
+                    ...extra,
+                }),
+                host
+            );
+        });
+        return host;
+    };
+
+    const unmount = (host: HTMLElement) => {
+        act(() => {
+            ReactDOM.unmountComponentAtNode(host);
+        });
+        host.remove();
+        document
+            .querySelectorAll(".nc-cal-menu, .nc-cal-menu-overlay")
+            .forEach((node) => node.remove());
+    };
+
+    const labels = (items: HTMLButtonElement[]) =>
+        items.map((item) => item.textContent ?? "");
+
+    it("insère les entrées de l'application après « Ouvrir le dossier »", () => {
+        const extraMenuItems = jest.fn(() => [
+            { key: "reminder", label: t("Reminder"), onClick: () => {} },
+            { key: "ics-feeds", label: t("ICS links"), onClick: () => {} },
+        ]);
+        const host = mount({
+            calendarSources: [source("cours", "Cours")],
+            extraMenuItems,
+        });
+        try {
+            const found = labels(openMenu(host, "Cours"));
+            expect(extraMenuItems).toHaveBeenCalledWith("cours");
+            const folder = found.findIndex((label) =>
+                label.includes("Open folder")
+            );
+            expect(found[folder + 1]).toContain(t("Reminder"));
+            expect(found[folder + 2]).toContain(t("ICS links"));
+        } finally {
+            unmount(host);
+        }
+    });
+
+    it("n'ajoute rien à un calendrier qui n'est pas local", () => {
+        const extraMenuItems = jest.fn(() => [
+            { key: "reminder", label: t("Reminder"), onClick: () => {} },
+        ]);
+        const host = mount({
+            calendarSources: [source("abo", "Abonnement", "ical")],
+            extraMenuItems,
+        });
+        try {
+            expect(
+                labels(openMenu(host, "Abonnement")).some((l) =>
+                    l.includes(t("Reminder"))
+                )
+            ).toBe(false);
+            expect(extraMenuItems).not.toHaveBeenCalled();
+        } finally {
+            unmount(host);
+        }
+    });
+
+    it("n'a rien de plus quand la surface ne passe rien", () => {
+        const host = mount({ calendarSources: [source("cours", "Cours")] });
+        try {
+            expect(
+                labels(openMenu(host, "Cours")).some((l) =>
+                    l.includes(t("Reminder"))
+                )
+            ).toBe(false);
+        } finally {
+            unmount(host);
+        }
+    });
+
+    it("remonte le clic d'une entrée de l'application", () => {
+        const onClick = jest.fn();
+        const host = mount({
+            calendarSources: [source("cours", "Cours")],
+            extraMenuItems: () => [
+                { key: "reminder", label: t("Reminder"), onClick },
+            ],
+        });
+        try {
+            const entry = openMenu(host, "Cours").find((item) =>
+                item.textContent?.includes(t("Reminder"))
+            );
+            act(() => entry?.click());
+            expect(onClick).toHaveBeenCalled();
+        } finally {
+            unmount(host);
+        }
+    });
+});
