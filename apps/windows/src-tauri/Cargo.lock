@@ -2257,7 +2257,7 @@ name = "neo-calendar-windows"
 version = "2.1.2"
 dependencies = [
  "bcrypt",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "image",
  "qrcode",
  "quick-xml",
